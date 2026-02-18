@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useContext, useState } from "react"
 import { twMerge } from "tailwind-merge"
+import { ChatContext } from "../../../context/ChatContext"
 
 type Mode = "AI" | "HUMAN"
 type Sender = "customer" | "ai" | "agent"
@@ -30,14 +31,10 @@ function nowHHMM() {
 	return `${hh}:${mm}`
 }
 
-type ChatMessageInputProps = {
-	selectedContact: Contact
-	addMessage: (contactId: string, msg: Omit<Message, "id">) => void
-	updateContact: (id: string, patch: Partial<Contact>) => void
-}
-
-export function ChatMessageInput({ selectedContact, addMessage, updateContact }: ChatMessageInputProps) {
+export function ChatMessageInput() {
 	const [draft, setDraft] = useState("")
+
+	const { states: { selectedContact }, addMessage, updateContact } = useContext(ChatContext)
 
 	function send() {
 		if (!selectedContact) return
@@ -59,7 +56,7 @@ export function ChatMessageInput({ selectedContact, addMessage, updateContact }:
 		<div className="border-t border-zinc-800 p-3">
 			<div className="flex flex-col gap-2">
 				<div className="flex items-center justify-between gap-2">
-					{selectedContact.mode === "AI" ? (
+					{selectedContact?.mode === "AI" ? (
 						<div className="text-xs text-zinc-400">
 							A IA está ativa. Para responder como atendente, clique em <span className="text-zinc-200">Assumir atendimento</span>.
 						</div>
@@ -84,7 +81,7 @@ export function ChatMessageInput({ selectedContact, addMessage, updateContact }:
 						rows={2}
 						className="w-full resize-none rounded-2xl border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-zinc-700"
 						placeholder={
-							selectedContact.mode === "AI"
+							selectedContact?.mode === "AI"
 								? "Interferir (ideal: assumir atendimento antes)..."
 								: "Digite sua mensagem como atendente..."
 						}
@@ -94,11 +91,11 @@ export function ChatMessageInput({ selectedContact, addMessage, updateContact }:
 						onClick={send}
 						className={twMerge(
 							"shrink-0 rounded-2xl border px-4 py-2 text-sm transition",
-							selectedContact.mode === "HUMAN"
+							selectedContact?.mode === "HUMAN"
 								? "border-emerald-500/30 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20"
 								: "border-zinc-800 bg-zinc-900/40 text-zinc-300 hover:bg-zinc-900/60"
 						)}
-						title={selectedContact.mode === "HUMAN" ? "Enviar como atendente" : "Enviar (IA está ativa)"}
+						title={selectedContact?.mode === "HUMAN" ? "Enviar como atendente" : "Enviar (IA está ativa)"}
 					>
 						Enviar
 					</button>
