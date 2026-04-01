@@ -37,7 +37,7 @@ export default function LoginPage() {
 				data: { email, password },
 			})
 
-			login(response.accessToken.token, response.refreshToken)
+			login(response.name, response.accessToken.token, response.refreshToken)
 
 			navigate("/")
 		} catch (error) {

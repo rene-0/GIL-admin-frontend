@@ -4,7 +4,8 @@ export interface AuthContextType {
   accessToken: string | null
   refreshToken: string | null
   isAuthenticated: boolean
-  login: (accessToken: string, refreshToken: string) => void
+  userName: string | null
+  login: (userName: string, accessToken: string, refreshToken: string) => void
   logout: () => void
   setAccessToken: (token: string) => void
 }

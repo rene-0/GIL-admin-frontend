@@ -7,6 +7,7 @@ interface AuthProviderProps {
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
+  const [userName, setUserName] = useState<string | null>(null)
   const [accessToken, setAccessTokenState] = useState<string | null>(localStorage.getItem("accessToken"))
   const [refreshToken, setRefreshTokenState] = useState<string | null>(localStorage.getItem("refreshToken"))
 
@@ -22,9 +23,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
     })
   }, [])
 
-  const login = (newAccessToken: string, newRefreshToken: string) => {
+  const login = (userName: string, newAccessToken: string, newRefreshToken: string) => {
     localStorage.setItem("accessToken", newAccessToken)
     localStorage.setItem("refreshToken", newRefreshToken)
+    setUserName(userName)
     setAccessTokenState(newAccessToken)
     setRefreshTokenState(newRefreshToken)
   }
@@ -45,6 +47,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     accessToken,
     refreshToken,
     isAuthenticated: !!accessToken,
+    userName,
     login,
     logout,
     setAccessToken,

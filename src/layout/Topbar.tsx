@@ -3,7 +3,7 @@ import { useAuth } from "../context/auth/AuthContext"
 import Button from "../ui/Button"
 
 export function Topbar() {
-	const { logout } = useAuth()
+	const { userName, logout } = useAuth()
 
 	return (
 		<header className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3">
@@ -18,7 +18,7 @@ export function Topbar() {
 			</div>
 			<div className="flex items-center gap-2">
 				<div className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-300">
-					Renê
+					{userName}
 				</div>
 				<Button onClick={() => logout()}>
 					<LogOut className="size-5" />
