@@ -1,7 +1,7 @@
 import { useContext } from "react"
 import { twMerge } from "tailwind-merge"
 import { Contact } from "../../../../../../../models/types/Contact"
-import { ChatContext } from "../../../../../context/ChatContext"
+import { ChatContext } from "../../../../../context/chat/ChatContext"
 
 export function ChatHeaderButtons() {
 	const { states: { selectedContact }, updateContact } = useContext(ChatContext)

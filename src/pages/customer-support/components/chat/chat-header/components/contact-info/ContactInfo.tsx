@@ -1,7 +1,7 @@
 import { useContext } from "react"
 import { formatPhone } from "../../../../../../../helpers/formatPhone"
 import { Dot } from "../../../../../../../ui/Dot"
-import { ChatContext } from "../../../../../context/ChatContext"
+import { ChatContext } from "../../../../../context/chat/ChatContext"
 
 export function ContactInfo() {
 	const { states: { selectedContact } } = useContext(ChatContext)

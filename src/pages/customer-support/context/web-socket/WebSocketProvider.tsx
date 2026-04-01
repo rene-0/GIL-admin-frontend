@@ -1,0 +1,33 @@
+import { useEffect } from "react"
+import { io } from "socket.io-client"
+import { WebSocketContext } from "./WebSocketContext"
+
+export const socket = io(import.meta.env.VITE_BACKEND_URL, { autoConnect: false })
+
+type WebSocketContextProviderProps = {
+	children: React.ReactNode
+}
+
+export function WebSocketContextProvider({ children }: WebSocketContextProviderProps) {
+
+	useEffect(() => {
+		socket.connect()
+
+		return () => {
+			socket.disconnect()
+		}
+	}, [])
+
+	useEffect(() => {
+		socket.onAny((event, ...args) => {
+			console.log(`Received event: ${event}`, args)
+		})
+	}, [])
+
+
+	return (
+		<WebSocketContext.Provider value={{ socket }}>
+			{children}
+		</WebSocketContext.Provider>
+	)
+}

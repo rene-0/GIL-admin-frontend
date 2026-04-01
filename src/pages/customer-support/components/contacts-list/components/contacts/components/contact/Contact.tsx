@@ -3,7 +3,7 @@ import { useContext } from "react"
 import { formatPhone } from "../../../../../../../../helpers/formatPhone"
 import { Contact } from "../../../../../../../../models/types/Contact"
 import { Badge } from "../../../../../../../../ui/Badge"
-import { ChatContext } from "../../../../../../context/ChatContext"
+import { ChatContext } from "../../../../../../context/chat/ChatContext"
 
 type ContactProps = {
 	id: Contact['id']

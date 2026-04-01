@@ -1,6 +1,6 @@
 import { useContext, useState } from "react"
 import { twMerge } from "tailwind-merge"
-import { ChatContext } from "../../../context/ChatContext"
+import { ChatContext } from "../../../context/chat/ChatContext"
 
 type Mode = "AI" | "HUMAN"
 type Sender = "customer" | "ai" | "agent"

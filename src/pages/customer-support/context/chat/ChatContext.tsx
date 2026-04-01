@@ -1,6 +1,6 @@
 import { createContext } from "react"
-import { Contact } from "../../../models/types/Contact"
-import { Message } from "../../../models/types/Message"
+import { Contact } from "../../../../models/types/Contact"
+import { Message } from "../../../../models/types/Message"
 
 type States = {
 	contacts: Contact[]
@@ -11,7 +11,7 @@ type States = {
 type ChatContextType = {
 	states: States
 	selectContact: (contactId: Contact['id']) => void
-	addMessage: (contactId: Contact['id'], msg: Omit<Message, 'id'>) => void
+	addMessage: (message: Message) => void
 	updateContact: (contactId: Contact['id'], patch: Partial<Contact>) => void
 }
 

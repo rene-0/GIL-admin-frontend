@@ -1,7 +1,7 @@
 import { useContext, useMemo, useState } from "react"
 import { Badge } from "../../../../ui/Badge"
 import { Card } from "../../../../ui/Card"
-import { ChatContext } from "../../context/ChatContext"
+import { ChatContext } from "../../context/chat/ChatContext"
 import { Contacts } from "./components/contacts/Contacts"
 
 export function ContactList() {

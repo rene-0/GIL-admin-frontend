@@ -1,15 +1,26 @@
 import { createBrowserRouter } from "react-router-dom"
 import { AdminLayout } from "../layout/AdminLayout"
-import { ChatContextProvider } from "../pages/customer-support/context/ChatProvider"
+import { ChatContextProvider } from "../pages/customer-support/context/chat/ChatProvider"
+import { WebSocketContextProvider } from "../pages/customer-support/context/web-socket/WebSocketProvider"
 import CustomerSupport from "../pages/customer-support/CustomerSupport"
 import IngredientsPage from "../pages/IngredientsPage"
+import LoginPage from "../pages/LoginPage"
 import OrdersPage from "../pages/OrdersPage"
 import ProductsPage from "../pages/ProductsPage"
+import { PrivateRoute } from "./PrivateRoute"
 
 export const router = createBrowserRouter([
 	{
+		path: "/login",
+		element: <LoginPage />,
+	},
+	{
 		path: "/",
-		element: <AdminLayout />,
+		element: (
+			<PrivateRoute>
+				<AdminLayout />
+			</PrivateRoute>
+		),
 		children: [
 			{ path: "/", element: <OrdersPage /> },
 			{ path: "/orders", element: <OrdersPage /> },
@@ -18,10 +29,12 @@ export const router = createBrowserRouter([
 			{
 				path: "/atendimento",
 				element: (
-					<ChatContextProvider>
-						<CustomerSupport />
-					</ChatContextProvider>
-				)
+					<WebSocketContextProvider>
+						<ChatContextProvider>
+							<CustomerSupport />
+						</ChatContextProvider>
+					</WebSocketContextProvider>
+				),
 			},
 		],
 	},

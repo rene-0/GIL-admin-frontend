@@ -1,5 +1,5 @@
 import { useContext } from "react"
-import { ChatContext } from "../../../../context/ChatContext"
+import { ChatContext } from "../../../../context/chat/ChatContext"
 import { ContactCard } from "./components/contact/Contact"
 
 export function Contacts() {
@@ -13,6 +13,7 @@ export function Contacts() {
 				<div className="flex flex-col gap-2">
 					{contacts.map((contact) => (
 						<ContactCard
+							key={'contact-' + contact.id}
 							id={contact.id}
 							mode={contact.mode}
 							name={contact.name}

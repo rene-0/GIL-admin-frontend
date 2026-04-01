@@ -2,7 +2,7 @@ import { useContext } from "react"
 import { Card } from "../../ui/Card"
 import { Chat } from "./components/chat/Chat"
 import { ContactList } from "./components/contacts-list/ContactList"
-import { ChatContext } from "./context/ChatContext"
+import { ChatContext } from "./context/chat/ChatContext"
 
 export default function CustomerSupport() {
 	const { states: { selectedContact } } = useContext(ChatContext)

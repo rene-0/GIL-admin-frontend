@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react"
-import { Contact } from "../../../models/types/Contact"
-import { Message } from "../../../models/types/Message"
+import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
+import { Contact } from "../../../../models/types/Contact"
+import { Message } from "../../../../models/types/Message"
+import { socket } from "../web-socket/WebSocketProvider"
 import { ChatContext } from "./ChatContext"
 
 type ChatContextProviderProps = {
@@ -37,29 +39,6 @@ const demoContacts: Contact[] = [
 	},
 ]
 
-const demoChatMessagesByContactId: Record<string, Message[]> = {
-	'c1': [
-		{ id: "m1", sender: "customer", text: "Oi! Vocês entregam aqui no Centro?", at: "14:18" },
-		{ id: "m2", sender: "ai", text: "Entregamos sim 😊 Qual é o seu endereço (rua e número)?", at: "14:19" },
-		{ id: "m3", sender: "customer", text: "Rua A, 123. E queria um X-salada e uma coca.", at: "14:21" },
-		{
-			id: "m4",
-			sender: "ai",
-			text: "Perfeito! X-salada + Coca. Quer adicionar batata? E confirma o pagamento (pix/cartão/dinheiro)?",
-			at: "14:22",
-		},
-	],
-	'c2': [
-		{ id: "m1", sender: "customer", text: "Boa tarde! Tem opção sem cebola?", at: "13:55" },
-		{ id: "m2", sender: "ai", text: "Tem sim! Você quer remover cebola de qual lanche?", at: "13:56" },
-		{ id: "m3", sender: "agent", text: "Oi! Sem problema 😊 Qual lanche você quer e se é para retirada ou entrega?", at: "13:57" },
-	],
-	'c3': [
-		{ id: "m1", sender: "customer", text: "Pode mandar mais 2 águas?", at: "12:42" },
-		{ id: "m2", sender: "ai", text: "Claro! 2 águas. Quer gás ou sem gás?", at: "12:43" },
-	],
-}
-
 export function ChatContextProvider({ children }: ChatContextProviderProps) {
 	const [contacts, setContacts] = useState<Contact[]>(demoContacts)
 	const [selectedContactId, setSelectedContactId] = useState<Contact['id']>()
@@ -67,8 +46,19 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 
 	const selectedContact = contacts.find(contact => contact.id === selectedContactId)
 
-	const loadMessages = (contactId: Contact['id']) => {
-		setMessages(demoChatMessagesByContactId[contactId])
+	const loadMessages = async (contactId: Contact['id']) => {
+		try {
+			const messages = await AxiosHttpClient.request<Message[]>({
+				method: 'GET',
+				url: `/api/messages`,
+				params: { contactId: '1' },
+			})
+			setMessages(messages)
+		} catch (error) {
+			console.error("Failed to load messages for contact", contactId, error)
+			// fallback to demo messages if API call fails
+			setMessages([])
+		}
 	}
 
 	const updateLastMessage = () => {// Used latter
@@ -83,25 +73,35 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		loadMessages(contactId)
 	}
 
-	function addMessage(contactId: string, message: Omit<Message, "id">) {
-		setContacts((oldContacts) =>
+	function addMessage(message: Message) {
+		if (message.sender !== 'agent') {
+			return
+		}
+		setContacts((oldContacts) => // might want to hash this out for performance if the contact list grows a lot, but for now it's ok
 			oldContacts.map((contact) => {
-				if (contact.id !== contactId) {
+				if (contact.id !== message.contactId) {
 					return contact
 				}
 				return {
 					...contact,
-					lastMessage: message.text,
-					lastMessageAt: message.at,
+					lastMessage: message.content,
+					lastMessageAt: message.createdAt,
 					unread: contact.id === selectedContact?.id ? 0 : contact.unread + 1,
 				}
 			})
 		)
-		setMessages((oldMessages) => [...oldMessages, { ...message, id: `${Date.now()}_${Math.random().toString(16).slice(2)}` }])
+		setMessages((oldMessages) => [...oldMessages, message])
 	}
 
 	useEffect(() => {
-
+		socket.on("new-message", (data: Message) => {
+			console.log("Received new message via WebSocket:", data)
+			addMessage(data)
+			updateLastMessage()
+		})
+		return () => {
+			socket.off("new-message")
+		}
 	}, []) // Used latter for getting websocket updates
 
 	return (
