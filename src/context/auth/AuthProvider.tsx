@@ -1,27 +1,16 @@
 import { ReactNode, useEffect, useState } from "react"
-import { AuthContext, AuthContextType } from "./AuthContext"
 import { AxiosHttpClient } from "../../helpers/axios-http-client"
+import { AuthContext, AuthContextType } from "./AuthContext"
 
 interface AuthProviderProps {
   children: ReactNode
 }
 
 export function AuthProvider({ children }: AuthProviderProps) {
-  const [accessToken, setAccessTokenState] = useState<string | null>(null)
-  const [refreshToken, setRefreshTokenState] = useState<string | null>(null)
+  const [accessToken, setAccessTokenState] = useState<string | null>(localStorage.getItem("accessToken"))
+  const [refreshToken, setRefreshTokenState] = useState<string | null>(localStorage.getItem("refreshToken"))
 
-  // Initialize auth state from localStorage on mount
   useEffect(() => {
-    const storedAccessToken = localStorage.getItem("accessToken")
-    const storedRefreshToken = localStorage.getItem("refreshToken")
-
-    if (storedAccessToken) {
-      setAccessTokenState(storedAccessToken)
-    }
-    if (storedRefreshToken) {
-      setRefreshTokenState(storedRefreshToken)
-    }
-
     // Set up axios callbacks
     AxiosHttpClient.setTokenRefreshCallback((newToken: string) => {
       setAccessTokenState(newToken)
