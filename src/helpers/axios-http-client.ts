@@ -72,7 +72,6 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    // Default error handling for unhandled rejections not caught by caller
     const errorMessage = error.response?.data?.message || error.message || "An unexpected error occurred"
 
     console.log("HTTP Error:", {
@@ -80,10 +79,6 @@ axiosInstance.interceptors.response.use(
       message: errorMessage,
       url: error.config?.url,
     })
-
-    if (onLogout) {
-      onLogout()
-    }
 
     return Promise.reject(error)
   },
