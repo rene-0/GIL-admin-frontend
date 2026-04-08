@@ -39,29 +39,42 @@ const demoContacts: Contact[] = [
 	},
 ]
 
+const messageLimit = 20
 export function ChatContextProvider({ children }: ChatContextProviderProps) {
 	const [contacts, setContacts] = useState<Contact[]>(demoContacts)
 	const [selectedContactId, setSelectedContactId] = useState<Contact['id']>()
 	const [messages, setMessages] = useState<Message[]>([])
+	const [isLoadingMessages, setIsLoadingMessages] = useState(false)
+	const [hasMoreMessages, setHasMoreMessages] = useState(true)
+	const [messageOffset, setMessageOffset] = useState(0)
 
 	const selectedContact = contacts.find(contact => contact.id === selectedContactId)
 
-	const loadMessages = async (contactId: Contact['id']) => {
+	const loadMessages = async (contactId: Contact['id'], offset: number = 0) => {
 		try {
+			setIsLoadingMessages(true)
 			const messages = await AxiosHttpClient.request<Message[]>({
 				method: 'GET',
-				url: `/api/messages`,
-				params: { contactId: '1' },
+				url: `/messages`,
+				params: { contactId: '1', offset, limit: messageLimit },
 			})
-			setMessages(messages)
+
+			if (offset === 0) {
+				setMessages(messages)
+				setMessageOffset(messageLimit)
+			} else {
+				setMessages(prev => [...messages, ...prev])
+				setMessageOffset(prev => prev + messageLimit)
+			}
+
+			setHasMoreMessages(messages.length === messageLimit)
 		} catch (error) {
 			console.error("Failed to load messages for contact", contactId, error)
-			// fallback to demo messages if API call fails
 			setMessages([])
+			setHasMoreMessages(false)
+		} finally {
+			setIsLoadingMessages(false)
 		}
-	}
-
-	const updateLastMessage = () => {// Used latter
 	}
 
 	function updateContact(id: string, patch: Partial<Contact>) {
@@ -70,7 +83,16 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 
 	const selectContact = (contactId: Contact['id']) => {
 		setSelectedContactId(contactId)
-		loadMessages(contactId)
+		setMessageOffset(0)
+		setHasMoreMessages(true)
+		loadMessages(contactId, 0)
+	}
+
+	const loadMoreMessages = () => {
+		if (!selectedContactId || isLoadingMessages || !hasMoreMessages) {
+			return
+		}
+		loadMessages(selectedContactId, messageOffset)
 	}
 
 	function addMessage(message: Message) {
@@ -97,7 +119,6 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		socket.on("new-message", (data: Message) => {
 			console.log("Received new message via WebSocket:", data)
 			addMessage(data)
-			updateLastMessage()
 		})
 		return () => {
 			socket.off("new-message")
@@ -110,11 +131,14 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 				states: {
 					contacts,
 					selectedContact,
-					messages
+					messages,
+					isLoadingMessages,
+					hasMoreMessages,
 				},
 				selectContact,
 				addMessage,
 				updateContact,
+				loadMoreMessages,
 			}}
 		>
 			{children}

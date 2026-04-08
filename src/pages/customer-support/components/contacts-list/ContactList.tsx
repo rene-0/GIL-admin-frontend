@@ -33,7 +33,7 @@ export function ContactList() {
 					/>
 				</div>
 			</div>
-			<div className="max-h-[70vh] overflow-auto p-2">
+			<div className="overflow-y-auto p-2">
 				{filtered.length === 0
 					? (<div className="p-4 text-sm text-zinc-400">Nenhum contato encontrado.</div>)
 					: (<Contacts />)

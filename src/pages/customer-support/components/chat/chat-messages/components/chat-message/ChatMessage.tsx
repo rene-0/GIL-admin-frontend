@@ -11,6 +11,8 @@ type ChatMessageProps = {
 }
 
 export function ChatMessage({ sender, at, text, contactName }: ChatMessageProps) {
+	const formattedAt = new Date(at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+
 	let bubleClasses = "bg-emerald-500/10 border-emerald-500/20 text-zinc-100"
 	if (sender === "customer") {
 		bubleClasses = "bg-zinc-950/40 border-zinc-800 text-zinc-100"
@@ -37,7 +39,7 @@ export function ChatMessage({ sender, at, text, contactName }: ChatMessageProps)
 			<div className="max-w-[85%] md:max-w-[70%]">
 				<div className="mb-1 flex items-center gap-2 text-xs text-zinc-500">
 					<Badge variant={senderVariant}>{senderLabel}</Badge>
-					<span>{at}</span>
+					<span>{formattedAt}</span>
 				</div>
 				<div className={twMerge("rounded-2xl border px-3 py-2 text-sm leading-relaxed", bubleClasses)}>
 					{text}

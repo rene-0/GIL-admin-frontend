@@ -16,7 +16,7 @@ export default function IngredientsPage() {
 				<div className="text-base font-semibold">Controle de estoque</div>
 			</Card>
 			<Table>
-				<thead className="bg-zinc-950/40 text-left text-xs uppercase tracking-wide text-zinc-500">
+				<thead className="bg-zinc-950 text-left text-xs uppercase tracking-wide text-zinc-500">
 					<tr>
 						<th className="px-4 py-3">Ingrediente</th>
 						<th className="px-4 py-3">Unidade</th>
@@ -29,7 +29,7 @@ export default function IngredientsPage() {
 					{demo.map((i) => {
 						const low = i.stock < i.min
 						return (
-							<tr key={i.name} className="border-t border-zinc-800 bg-zinc-900/30">
+							<tr key={i.name} className="border-t border-zinc-800 bg-zinc-950">
 								<td className="px-4 py-3 font-medium">{i.name}</td>
 								<td className="px-4 py-3 text-zinc-300">{i.unit}</td>
 								<td className="px-4 py-3">{i.stock}</td>

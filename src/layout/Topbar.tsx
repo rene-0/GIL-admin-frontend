@@ -6,7 +6,7 @@ export function Topbar() {
 	const { userName, logout } = useAuth()
 
 	return (
-		<header className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-900/40 p-3">
+		<header className="flex items-center justify-between rounded-2xl border border-zinc-800 bg-zinc-950 p-3">
 			<div className="flex items-center gap-2">
 				<input
 					className="hidden w-72 rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm text-zinc-100 outline-none placeholder:text-zinc-500 focus:border-zinc-700 md:block"

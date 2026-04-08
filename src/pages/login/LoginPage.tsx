@@ -1,10 +1,11 @@
 import axios from "axios"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { useAuth } from "../context/auth/AuthContext"
-import { AxiosHttpClient } from "../helpers/axios-http-client"
-import Button from "../ui/Button"
-import { Card } from "../ui/Card"
+import { useAuth } from "../../context/auth/AuthContext"
+import { AxiosHttpClient } from "../../helpers/axios-http-client"
+import Button from "../../ui/Button"
+import { Card } from "../../ui/Card"
+import "./login.css"
 
 type LoginResponse = {
 	name: string
@@ -53,7 +54,7 @@ export default function LoginPage() {
 	}
 
 	return (
-		<div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
+		<div className="login flex min-h-screen items-center justify-center bg-zinc-950 px-4 background-img">
 			<Card className="w-full max-w-md">
 				<div className="flex flex-col gap-6">
 					<div className="flex flex-col gap-2 text-center">
