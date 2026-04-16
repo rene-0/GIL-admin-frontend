@@ -6,7 +6,7 @@ import CustomerSupport from "../pages/customer-support/CustomerSupport"
 import IngredientsPage from "../pages/IngredientsPage"
 import LoginPage from "../pages/login/LoginPage"
 import OrdersPage from "../pages/OrdersPage"
-import ProductsPage from "../pages/ProductsPage"
+import ProductsPage from "../pages/products/ProductsPage"
 import { PrivateRoute } from "./PrivateRoute"
 
 export const router = createBrowserRouter([
