@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react"
-import Modal from "../../../../components/Modal"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Ingredient } from "../../../../models/types/Ingredient"
 import { Product } from "../../../../models/types/Product"
 import Button from "../../../../ui/Button"
+import Modal from "../../../../ui/Modal"
 
 
 interface ProductModalProps {
