@@ -1,0 +1,33 @@
+/* Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3b3f4a #111214;
+}
+
+/* Chrome, Edge, Safari */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #111214;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #2b2f38 0%, #3b3f4a 100%);
+
+  border-radius: 999px;
+  border: 2px solid #111214;
+
+  transition: background 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #4b5160 0%, #5d6475 100%);
+}
+
+::-webkit-scrollbar-corner {
+  background: #111214;
+}

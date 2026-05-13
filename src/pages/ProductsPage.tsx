@@ -3,7 +3,7 @@ import { Badge } from "../ui/Badge"
 import Button from "../ui/Button"
 import { Card } from "../ui/Card"
 import { Table } from "../ui/Table"
-import ProductModal from "./products/components/product-modal/ProductModal"
+import { ProductModal } from "./products/components/product-modal/ProductModal"
 
 interface Product {
 	name: string

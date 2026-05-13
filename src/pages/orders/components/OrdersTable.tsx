@@ -1,0 +1,52 @@
+import { Order } from "../../../models/types/Orders"
+import { OrderBadgeStatus } from "./OrderStatusBadge"
+
+type OrdersTableProps = {
+	orders: Order[]
+	selectOrder: (order: Order) => void
+}
+
+const formatDate = (date: string) => {
+	return new Date(date).toLocaleDateString('pt-BR', {
+		day: "numeric",
+		month: "numeric",
+		year: "numeric",
+		hour: "numeric",
+		minute: "numeric"
+	})
+}
+
+export function OrdersTable({ orders, selectOrder }: OrdersTableProps) {
+	return (
+		<div className="bg-[#181a1f] border border-[#23252b] rounded-2xl overflow-hidden">
+			<table className="w-full">
+				<thead className="border-b border-[#23252b]">
+					<tr className="text-left text-sm text-zinc-500">
+						<th className="px-6 py-4 font-medium">ID</th>
+						<th className="px-6 py-4 font-medium">Cliente</th>
+						<th className="px-6 py-4 font-medium">Data</th>
+						<th className="px-6 py-4 font-medium">Status</th>
+						<th className="px-6 py-4 font-medium">Total</th>
+					</tr>
+				</thead>
+				<tbody>
+					{orders.map((order, index) => (
+						<tr
+							key={`${order.id}-${index}`}
+							className="border-b border-[#23252b] hover:bg-[#1d2026] transition cursor-pointer"
+							onClick={() => selectOrder(order)}
+						>
+							<td className="px-6 text-sm">{order.id}</td>
+							<td className="px-6 text-sm text-zinc-300">{order.contact?.name || 'Estabelecimento'}</td>
+							<td className="px-6 text-sm text-zinc-500">{formatDate(order.createdAt)}</td>
+							<td className="px-6">
+								<OrderBadgeStatus status={order?.status || 'canceled'} />
+							</td>
+							<td className="px-6 py-4 text-sm">{order.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	)
+}

@@ -5,7 +5,7 @@ import { WebSocketContextProvider } from "../pages/customer-support/context/web-
 import CustomerSupport from "../pages/customer-support/CustomerSupport"
 import IngredientsPage from "../pages/ingredients/IngredientsPage"
 import LoginPage from "../pages/login/LoginPage"
-import OrdersPage from "../pages/OrdersPage"
+import { OrdersPage } from "../pages/orders/OrdersPage"
 import ProductsPage from "../pages/products/ProductsPage"
 import { PrivateRoute } from "./PrivateRoute"
 
