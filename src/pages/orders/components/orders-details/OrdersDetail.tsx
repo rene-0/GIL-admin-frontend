@@ -1,13 +1,36 @@
-import { Hamburger, MoreHorizontal } from "lucide-react"
+import { Hamburger } from "lucide-react"
 import { Order } from "../../../../models/types/Orders"
-import { OrderBadgeStatus } from "../OrderStatusBadge"
 import "./OrdersDetails.css"
 
 type OrdersDetailProps = {
 	selectedOrder?: Order
+	onOpenOrderModal: () => void
 }
 
-export function OrdersDetail({ selectedOrder }: OrdersDetailProps) {
+type OrderStatus =
+	| 'pending'
+	| 'accepted'
+	| 'done'
+	| 'canceled'
+
+const STATUS_OPTIONS: {
+	value: OrderStatus
+	label: string
+}[] = [
+		{ value: 'pending', label: 'Pendente' },
+		{ value: 'accepted', label: 'Aceito' },
+		{ value: 'done', label: 'Concluído' },
+		{ value: 'canceled', label: 'Cancelado' },
+	]
+
+const statusColor: Record<OrderStatus, string> = {
+	pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+	accepted: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+	done: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+	canceled: 'bg-red-500/10 text-red-400 border-red-500/20',
+}
+
+export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailProps) {
 	return (
 		<aside data-active={!!selectedOrder?.id} className="w-105 p-6 bg-[#0f1013] data-[active=true]:flex flex-col hidden">
 			<div className="flex items-start justify-between mb-6">
@@ -15,18 +38,18 @@ export function OrdersDetail({ selectedOrder }: OrdersDetailProps) {
 					<h3 className="text-xl font-semibold"># {selectedOrder?.id}</h3>
 					<p className="text-sm text-zinc-500">Detalhes do pedido</p>
 				</div>
-				<button className="w-9 h-9 rounded-lg bg-[#181a1f] border border-[#23252b] flex items-center justify-center">
-					<MoreHorizontal size={18} />
-				</button>
 			</div>
-			<div className="flex gap-3 mb-6">
-				{/* <div className="px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-400 text-sm border border-emerald-500/20">
-					Success
-				</div> */}
-				{/* <div className="px-3 py-2 rounded-xl bg-blue-500/10 text-blue-400 text-sm border border-blue-500/20">
-					{selectedOrder?.status}
-				</div> */}
-				<OrderBadgeStatus status={selectedOrder?.status || 'canceled'} />
+			<div className="flex gap-2 flex-wrap mb-6">
+				{STATUS_OPTIONS.map((status) =>
+					<button
+						key={selectedOrder?.id + status.value}
+						type="button"
+						// onClick={() => updateOrderStatus(order.id, status.value)}
+						className={`rounded-lg px-3 py-2 text-sm transition-all border ${selectedOrder?.status === status.value ? statusColor[status.value] : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-600'}`}
+					>
+						{status.label}
+					</button>
+				)}
 			</div>
 			{selectedOrder?.contact ? (
 				<div className="border border-[#23252b] bg-[#181a1f] rounded-2xl p-5 mb-6">
@@ -67,9 +90,7 @@ export function OrdersDetail({ selectedOrder }: OrdersDetailProps) {
 				</div>
 			</div>
 			<div className="grid grid-cols-3 gap-3 mt-6">
-				<button className="h-11 rounded-xl bg-white text-black text-sm font-medium">
-					Edit
-				</button>
+				<button onClick={onOpenOrderModal} className="cursor-pointer h-11 rounded-xl bg-white text-black text-sm font-medium">Editar</button>
 			</div>
 		</aside>
 	)

@@ -8,7 +8,7 @@ export type Order = {
   admin?: Admin
   user?: unknown
   contact?: Contact
-  products: Product[]
+  products: Array<Product & { quantity: number }>
   total: number
   createdAt: string
   updatedAt: string

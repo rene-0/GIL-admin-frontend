@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../helpers/axios-http-client"
 import { Order } from "../../models/types/Orders"
 import { Pagination } from "../../models/types/Pagination"
+import { OrderModal } from "./components/order-modal/OrderModal"
 import { OrdersDetail } from "./components/orders-details/OrdersDetail"
 import { OrdersHeader } from "./components/OrdersHeader"
 import { OrdersPagination } from "./components/OrdersPagination"
@@ -18,6 +19,7 @@ export function OrdersPage() {
 	const [selectedOrder, setSelectedOrder] = useState<Order>()
 	const [currentPage, setCurrentPage] = useState(1)
 	const [totalPages, setTotalPages] = useState(1)
+	const [isOrderModalOpen, setIsOrderModalOpen] = useState(false)
 
 	const fetchOrders = useCallback(async (page: number = 1) => {
 		try {
@@ -58,14 +60,23 @@ export function OrdersPage() {
 		}
 	}
 
+	const openOrderModal = () => {
+		setIsOrderModalOpen(true)
+	}
+
+	const openCreateOrderModal = () => {
+		setSelectedOrder(undefined)
+		setIsOrderModalOpen(true)
+	}
+
 	useEffect(() => {
 		fetchOrders(1)
 	}, [])
 
 	return (
-		<>
+		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex">
 			<section className="flex-1 flex flex-col p-6 border-r border-[#1d1f24]">
-				<OrdersHeader />
+				<OrdersHeader onOpenOrderModal={openCreateOrderModal} />
 				<OrdersSummary />
 				<OrdersTable selectOrder={selectOrder} orders={orders} />
 				<OrdersPagination
@@ -75,7 +86,8 @@ export function OrdersPage() {
 					handleNextPage={handleNextPage}
 				/>
 			</section>
-			<OrdersDetail selectedOrder={selectedOrder} />
-		</>
+			<OrdersDetail onOpenOrderModal={openOrderModal} selectedOrder={selectedOrder} />
+			<OrderModal selectedOrderId={selectedOrder?.id} open={isOrderModalOpen} onClose={() => setIsOrderModalOpen(false)} />
+		</main>
 	)
 }

@@ -1,6 +1,10 @@
-import { Bell, Search } from "lucide-react"
+import { Plus, Search } from "lucide-react"
 
-export function OrdersHeader() {
+type OrdersHeaderProps = {
+	onOpenOrderModal: () => void
+}
+
+export function OrdersHeader({ onOpenOrderModal }: OrdersHeaderProps) {
 	return (
 		<div className="flex items-center justify-between mb-8">
 			<div>
@@ -15,8 +19,8 @@ export function OrdersHeader() {
 						className="bg-transparent outline-none flex-1 text-sm"
 					/>
 				</div>
-				<button className="w-11 h-11 rounded-xl bg-[#191b20] border border-[#23252b] flex items-center justify-center">
-					<Bell size={18} />
+				<button onClick={onOpenOrderModal} className="w-11 h-11 rounded-xl bg-[#191b20] border border-[#23252b] flex items-center justify-center">
+					<Plus className="cursor-pointer" size={18} />
 				</button>
 			</div>
 		</div>

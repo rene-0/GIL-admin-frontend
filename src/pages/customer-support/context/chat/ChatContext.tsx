@@ -1,10 +1,11 @@
 import { createContext } from "react"
 import { Contact } from "../../../../models/types/Contact"
+import { Conversation } from "../../../../models/types/Conversation"
 import { Message } from "../../../../models/types/Message"
 
 type States = {
-	contacts: Contact[]
-	selectedContact?: Contact
+	conversations: Conversation[]
+	selectedConversation?: Conversation
 	messages: Message[]
 	isLoadingMessages: boolean
 	hasMoreMessages: boolean
@@ -12,7 +13,7 @@ type States = {
 
 type ChatContextType = {
 	states: States
-	selectContact: (contactId: Contact['id']) => void
+	selectConversation: (conversationId: Conversation['id']) => void
 	addMessage: (message: Message) => void
 	updateContact: (contactId: Contact['id'], patch: Partial<Contact>) => void
 	loadMoreMessages: () => void
@@ -20,13 +21,13 @@ type ChatContextType = {
 
 export const ChatContext = createContext<ChatContextType>({
 	states: {
-		contacts: [],
-		selectedContact: undefined,
+		conversations: [],
+		selectedConversation: undefined,
 		messages: [],
 		isLoadingMessages: false,
 		hasMoreMessages: true,
 	},
-	selectContact: () => { },
+	selectConversation: () => { },
 	addMessage: () => { },
 	updateContact: () => { },
 	loadMoreMessages: () => { },
