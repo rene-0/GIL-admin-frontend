@@ -5,7 +5,7 @@ export type Conversation = {
   id: string
   contactId: string
   adminId: string | null
-  status: string
+  status: "open" | "closed"
   mode: "ai" | "agent"
   createdAt: string
   updatedAt: string

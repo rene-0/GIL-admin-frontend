@@ -47,9 +47,12 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		}
 	}
 
-	function updateConversation(id: string, patch: Partial<Conversation>) {
-		setConversations((prev) => prev.map((conversation) => (conversation.id === id ? { ...conversation, ...patch } : conversation)))
-	}
+	const updateConversation = useCallback(async (id: string, patch: Partial<Conversation>) => {
+		if (id === selectedConversationId) {
+			setSelectedConversationId(undefined)
+		}
+		setConversations((prev) => prev.map((conversation) => (conversation.id === id ? { ...conversation, ...patch } : conversation)).filter(conversation => conversation.status !== 'closed'))
+	}, [selectedConversationId])
 
 	const selectConversation = (conversationId: Conversation['id']) => {
 		if (conversationId === selectedConversationId) {
@@ -72,7 +75,7 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 	const addMessage = useCallback((message: Message) => {
 		setMessages((oldMessages) => [...oldMessages, message])
 		updateConversation(message.conversationId, { message })
-	}, [])
+	}, [updateConversation])
 
 	useEffect(() => {
 		const fetchConversations = async () => {
@@ -97,10 +100,12 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 			console.log("Received new message via WebSocket:", data)
 			addMessage(data)
 		})
+		socket.on("update-conversation", (data: Conversation) => updateConversation(data.id, data))
 		return () => {
 			socket.off("new-message")
+			socket.off("update-conversation")
 		}
-	}, [addMessage]) // Used latter for getting websocket updates
+	}, [addMessage, updateConversation]) // Used latter for getting websocket updates
 
 	return (
 		<ChatContext.Provider

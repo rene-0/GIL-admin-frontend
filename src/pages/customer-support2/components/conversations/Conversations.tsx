@@ -1,5 +1,6 @@
 import { X } from "lucide-react"
 import { useContext } from "react"
+import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { ChatContext } from "../../../customer-support/context/chat/ChatContext"
 
 const conversationModeStyles = {
@@ -8,7 +9,21 @@ const conversationModeStyles = {
 }
 
 export function Conversations() {
-	const { selectConversation, states: { selectedConversation, conversations } } = useContext(ChatContext)
+	const { selectConversation, updateConversation, states: { selectedConversation, conversations } } = useContext(ChatContext)
+
+	async function closeConversation(conversationId: string) {
+		try {
+			await AxiosHttpClient.request({
+				url: `/conversations/${conversationId}`,
+				method: 'PUT',
+				data: { status: 'closed' },
+			})
+			updateConversation(conversationId, { status: 'closed' })
+		} catch (error) {
+			console.error('Error taking control of the conversation:', error)
+		}
+	}
+
 	return (
 		<aside className="w-90 shrink-0 rounded-3xl border border-white/5 bg-white/3 backdrop-blur-xl overflow-hidden flex flex-col">
 			<div className="border-b border-white/5 p-4">
@@ -47,7 +62,7 @@ export function Conversations() {
 											</div>
 											<div className='flex items-center'>
 												<span className="text-xs text-zinc-500 mr-1">{formattedDate}</span>
-												<span className="text-xs text-zinc-500" onClick={() => console.log('click')}><X size={14} /></span>
+												<span className="text-xs text-zinc-500" onClick={() => closeConversation(conversation.id)}><X size={14} /></span>
 											</div>
 										</div>
 										<div className="mt-3 line-clamp-2 text-sm text-zinc-400">{conversation?.message?.content}</div>
