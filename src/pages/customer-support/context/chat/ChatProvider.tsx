@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
-import { Contact } from "../../../../models/types/Contact"
 import { Conversation } from "../../../../models/types/Conversation"
 import { Message } from "../../../../models/types/Message"
 import { socket } from "../web-socket/WebSocketProvider"
@@ -10,7 +9,7 @@ type ChatContextProviderProps = {
 	children: React.ReactNode
 }
 
-const messageLimit = 20
+const messageLimit = 10
 export function ChatContextProvider({ children }: ChatContextProviderProps) {
 	const [conversations, setConversations] = useState<Conversation[]>([])
 	const [selectedConversationId, setSelectedConversationId] = useState<Conversation['id']>()
@@ -21,13 +20,13 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 
 	const selectedConversation = conversations.find(conversation => conversation.id === selectedConversationId)
 
-	const loadMessages = async (offset: number = 0) => {
+	const loadMessages = async (conversationId: string, offset: number = 0) => {
 		try {
 			setIsLoadingMessages(true)
 			const messages = await AxiosHttpClient.request<Message[]>({
 				method: 'GET',
 				url: `/messages`,
-				params: { conversationId: selectedConversationId, offset, limit: messageLimit },
+				params: { conversationId, offset, limit: messageLimit },
 			})
 
 			if (offset === 0) {
@@ -48,43 +47,32 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		}
 	}
 
-	function updateContact(id: string, patch: Partial<Contact>) {
-		setConversations((prev) => prev.map((contact) => (contact.id === id ? { ...contact, ...patch } : contact)))
+	function updateConversation(id: string, patch: Partial<Conversation>) {
+		setConversations((prev) => prev.map((conversation) => (conversation.id === id ? { ...conversation, ...patch } : conversation)))
 	}
 
 	const selectConversation = (conversationId: Conversation['id']) => {
+		if (conversationId === selectedConversationId) {
+			return
+		}
+
 		setSelectedConversationId(conversationId)
 		setMessageOffset(0)
 		setHasMoreMessages(true)
-		loadMessages(0)
+		loadMessages(conversationId, 0)
 	}
 
 	const loadMoreMessages = () => {
 		if (!selectedConversationId || isLoadingMessages || !hasMoreMessages) {
 			return
 		}
-		loadMessages(messageOffset)
+		loadMessages(selectedConversationId, messageOffset)
 	}
 
-	function addMessage(message: Message) {
-		if (message.sender !== 'agent') {
-			return
-		}
-		// setContacts((oldContacts) => // might want to hash this out for performance if the contact list grows a lot, but for now it's ok
-		// 	oldContacts.map((contact) => {
-		// 		if (contact.id !== message.contactId) {
-		// 			return contact
-		// 		}
-		// 		return {
-		// 			...contact,
-		// 			lastMessage: message.content,
-		// 			lastMessageAt: message.createdAt,
-		// 			unread: contact.id === selectedContact?.id ? 0 : contact.unread + 1,
-		// 		}
-		// 	})
-		// )
+	const addMessage = useCallback((message: Message) => {
 		setMessages((oldMessages) => [...oldMessages, message])
-	}
+		updateConversation(message.conversationId, { message })
+	}, [])
 
 	useEffect(() => {
 		const fetchConversations = async () => {
@@ -112,7 +100,7 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		return () => {
 			socket.off("new-message")
 		}
-	}, []) // Used latter for getting websocket updates
+	}, [addMessage]) // Used latter for getting websocket updates
 
 	return (
 		<ChatContext.Provider
@@ -126,7 +114,7 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 				},
 				selectConversation,
 				addMessage,
-				updateContact,
+				updateConversation,
 				loadMoreMessages,
 			}}
 		>

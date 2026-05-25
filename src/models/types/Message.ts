@@ -1,37 +1,27 @@
 export type Message = CustomerMessage | AIMessage | AgentMessage
 
-type CustomerMessage = {
+interface BaseMessage {
   id: string
   content: string
   type: string
   from: string
+  contactId: string
+  conversationId: string
+  createdAt: string
+  updatedAt: string
+}
+
+interface CustomerMessage extends BaseMessage {
   sender: "customer"
-  contactId: string
   adminId: null
-  createdAt: string
-  updatedAt: string
 }
 
-type AIMessage = {
-  id: string
-  content: string
-  type: string
-  from: string
+interface AIMessage extends BaseMessage {
   sender: "ai"
-  contactId: string
   adminId: null
-  createdAt: string
-  updatedAt: string
 }
 
-type AgentMessage = {
-  id: string
-  content: string
-  type: string
-  from: string
+interface AgentMessage extends BaseMessage {
   sender: "agent"
-  contactId: string
   adminId: string
-  createdAt: string
-  updatedAt: string
 }

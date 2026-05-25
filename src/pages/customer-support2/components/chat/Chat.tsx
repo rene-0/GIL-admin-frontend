@@ -4,7 +4,7 @@ import { ChatMessages } from "./components/chat-messages/ChatMessages"
 
 export function Chat() {
 	return (
-		<section className="flex-1 rounded-3xl border border-white/5 bg-white/3 backdrop-blur-xl overflow-hidden flex flex-col">
+		<section className="flex-1 rounded-3xl border border-white/5 bg-white/3 backdrop-blur-xl flex flex-col">
 			<ChatHead />
 			<ChatMessages />
 			<ChatInput />

@@ -2,7 +2,7 @@ import { useEffect } from "react"
 import { io } from "socket.io-client"
 import { WebSocketContext } from "./WebSocketContext"
 
-export const socket = io(import.meta.env.VITE_BACKEND_URL, { autoConnect: false })
+export const socket = io(import.meta.env.VITE_BACKEND_URL, { autoConnect: false, transports: ['websocket'] })
 
 type WebSocketContextProviderProps = {
 	children: React.ReactNode

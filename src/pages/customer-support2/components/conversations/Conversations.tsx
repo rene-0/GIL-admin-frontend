@@ -1,5 +1,11 @@
+import { X } from "lucide-react"
 import { useContext } from "react"
 import { ChatContext } from "../../../customer-support/context/chat/ChatContext"
+
+const conversationModeStyles = {
+	ai: 'border-sky-500/20 bg-sky-500/8 text-sky-300',
+	agent: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+}
 
 export function Conversations() {
 	const { selectConversation, states: { selectedConversation, conversations } } = useContext(ChatContext)
@@ -8,7 +14,7 @@ export function Conversations() {
 			<div className="border-b border-white/5 p-4">
 				<div className="flex items-center justify-between">
 					<h2 className="text-sm font-semibold tracking-wide">Conversas</h2>
-					<span className="rounded-full border border-white/10 bg-white/3 px-2.5 py-1 text-xs text-zinc-400">12</span>
+					<span className="rounded-full border border-white/10 bg-white/3 px-2.5 py-1 text-xs text-zinc-400">{conversations.length}</span>
 				</div>
 				<input
 					placeholder="Buscar conversa..."
@@ -19,6 +25,12 @@ export function Conversations() {
 				<div className="flex flex-col gap-2">
 					{conversations.map(conversation => {
 						const active = conversation.id === selectedConversation?.id
+						const formattedDate = conversation?.message?.createdAt
+							? new Date(conversation?.message?.createdAt).toLocaleDateString('pt-BR', {
+								day: "numeric", month: "numeric", year: "numeric", hour: "numeric", minute: "numeric"
+							})
+							: new Date().toLocaleDateString('pt-BR', { day: "numeric", month: "numeric", year: "numeric", hour: "numeric", minute: "numeric" })
+						const conversationMode = conversation.mode === 'ai' ? 'IA' : 'Atendimento humano'
 						return (
 							<button
 								key={'conversation ' + conversation.id}
@@ -33,12 +45,15 @@ export function Conversations() {
 												<div className="truncate text-sm font-medium">{conversation.contact.name}</div>
 												<div className="mt-1 truncate text-xs text-zinc-500">{conversation.contact.phoneNumber}</div>
 											</div>
-											<span className="text-xs text-zinc-500">14:32</span>
+											<div className='flex items-center'>
+												<span className="text-xs text-zinc-500 mr-1">{formattedDate}</span>
+												<span className="text-xs text-zinc-500" onClick={() => console.log('click')}><X size={14} /></span>
+											</div>
 										</div>
 										<div className="mt-3 line-clamp-2 text-sm text-zinc-400">{conversation?.message?.content}</div>
 										<div className="mt-3 flex items-center gap-2">
-											<span className="rounded-full border border-sky-500/20 bg-sky-500/10 px-2 py-1 text-[11px] text-sky-300">IA</span>
-											<span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">2 novas</span>
+											<span className={`rounded-full border py-1 px-2 text-[11px] transition-colors ${conversationModeStyles[conversation.mode]}`}>{conversationMode}</span>
+											{/* <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">2 novas</span> */}
 										</div>
 									</div>
 								</div>

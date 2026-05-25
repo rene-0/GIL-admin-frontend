@@ -10,7 +10,7 @@ export function ChatPage2() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.10),transparent_30%)]" />
       <div className="relative z-10 flex w-full gap-4">
         <Conversations />
-        {selectedConversation && <Chat />}
+        {selectedConversation?.id && <Chat />}
       </div>
     </main>
   )

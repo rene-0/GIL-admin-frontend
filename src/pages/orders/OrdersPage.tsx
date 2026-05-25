@@ -71,7 +71,7 @@ export function OrdersPage() {
 
 	useEffect(() => {
 		fetchOrders(1)
-	}, [])
+	}, [fetchOrders])
 
 	return (
 		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex">
