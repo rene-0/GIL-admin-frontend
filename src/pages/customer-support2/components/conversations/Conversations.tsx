@@ -11,8 +11,9 @@ const conversationModeStyles = {
 export function Conversations() {
 	const { selectConversation, updateConversation, states: { selectedConversation, conversations } } = useContext(ChatContext)
 
-	async function closeConversation(conversationId: string) {
+	async function closeConversation(event: React.MouseEvent<HTMLSpanElement, MouseEvent>, conversationId: string) {
 		try {
+			event.stopPropagation() // Prevent triggering conversation selection
 			await AxiosHttpClient.request({
 				url: `/conversations/${conversationId}`,
 				method: 'PUT',
@@ -62,7 +63,7 @@ export function Conversations() {
 											</div>
 											<div className='flex items-center'>
 												<span className="text-xs text-zinc-500 mr-1">{formattedDate}</span>
-												<span className="text-xs text-zinc-500" onClick={() => closeConversation(conversation.id)}><X size={14} /></span>
+												<span className="text-xs text-zinc-500" onClick={(event) => closeConversation(event, conversation.id)}><X size={14} /></span>
 											</div>
 										</div>
 										<div className="mt-3 line-clamp-2 text-sm text-zinc-400">{conversation?.message?.content}</div>
