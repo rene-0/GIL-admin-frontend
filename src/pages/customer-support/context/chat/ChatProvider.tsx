@@ -47,12 +47,20 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		}
 	}
 
-	const updateConversation = useCallback(async (id: string, patch: Partial<Conversation>) => {
-		if (id === selectedConversationId) {
+	const addConversation = useCallback((conversation: Conversation) => {
+		setConversations((oldConversations) => [conversation, ...oldConversations])
+	}, [])
+
+	const updateConversation = useCallback((id: string, patch: Partial<Conversation>) => {
+		if (id === selectedConversationId && patch?.status === 'closed') {
 			setSelectedConversationId(undefined)
 		}
 		setConversations((prev) => prev.map((conversation) => (conversation.id === id ? { ...conversation, ...patch } : conversation)).filter(conversation => conversation.status !== 'closed'))
 	}, [selectedConversationId])
+
+	const updateConversationSocketWrapper = useCallback((conversation: Conversation) => {
+		updateConversation(conversation.id, conversation)
+	}, [updateConversation])
 
 	const selectConversation = (conversationId: Conversation['id']) => {
 		if (conversationId === selectedConversationId) {
@@ -94,18 +102,16 @@ export function ChatContextProvider({ children }: ChatContextProviderProps) {
 		fetchConversations()
 	}, [])
 
-
 	useEffect(() => {
-		socket.on("new-message", (data: Message) => {
-			console.log("Received new message via WebSocket:", data)
-			addMessage(data)
-		})
-		socket.on("update-conversation", (data: Conversation) => updateConversation(data.id, data))
+		socket.on("new-message", addMessage)
+		socket.on("new-conversation", addConversation)
+		socket.on("update-conversation", updateConversationSocketWrapper)
 		return () => {
-			socket.off("new-message")
-			socket.off("update-conversation")
+			socket.off("new-message", addMessage)
+			socket.off("new-conversation", addConversation)
+			socket.off("update-conversation", updateConversationSocketWrapper)
 		}
-	}, [addMessage, updateConversation]) // Used latter for getting websocket updates
+	}, [addMessage, updateConversation, addConversation, updateConversationSocketWrapper]) // Used latter for getting websocket updates
 
 	return (
 		<ChatContext.Provider
