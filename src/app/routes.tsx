@@ -18,7 +18,9 @@ export const router = createBrowserRouter([
 		path: "/",
 		element: (
 			<PrivateRoute>
-				<AdminLayout />
+				<WebSocketContextProvider>
+					<AdminLayout />
+				</WebSocketContextProvider>
 			</PrivateRoute>
 		),
 		children: [
@@ -27,23 +29,11 @@ export const router = createBrowserRouter([
 			{ path: "/products", element: <ProductsPage /> },
 			{ path: "/ingredients", element: <IngredientsPage /> },
 			{
-				path: "/old_atendimento",
-				element: (
-					<WebSocketContextProvider>
-						<ChatContextProvider>
-							<></>
-						</ChatContextProvider>
-					</WebSocketContextProvider>
-				),
-			},
-			{
 				path: "/atendimento",
 				element: (
-					<WebSocketContextProvider>
-						<ChatContextProvider>
-							<ChatPage2 />
-						</ChatContextProvider>
-					</WebSocketContextProvider>
+					<ChatContextProvider>
+						<ChatPage2 />
+					</ChatContextProvider>
 				)
 			},
 		],
