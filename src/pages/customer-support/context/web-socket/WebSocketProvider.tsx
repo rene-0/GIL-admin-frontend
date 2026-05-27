@@ -19,9 +19,16 @@ export function WebSocketContextProvider({ children }: WebSocketContextProviderP
 	}, [])
 
 	useEffect(() => {
+		socket.on('connect', () => {
+			console.log('WebSocket connected with id:', socket.id)
+		})
 		socket.onAny((event, ...args) => {
 			console.log(`Received event: ${event}`, args)
 		})
+		return () => {
+			socket.off('connect')
+			socket.offAny()
+		}
 	}, [])
 
 
