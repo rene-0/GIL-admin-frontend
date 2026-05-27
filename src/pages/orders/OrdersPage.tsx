@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../helpers/axios-http-client"
 import { Order } from "../../models/types/Orders"
 import { Pagination } from "../../models/types/Pagination"
+import { socket } from "../customer-support/context/web-socket/WebSocketProvider"
 import { OrderModal } from "./components/order-modal/OrderModal"
 import { OrdersDetail } from "./components/orders-details/OrdersDetail"
 import { OrdersHeader } from "./components/OrdersHeader"
@@ -69,9 +70,35 @@ export function OrdersPage() {
 		setIsOrderModalOpen(true)
 	}
 
+	const updateOrders = useCallback((updatedOrder: Order) => {
+		if (updatedOrder.id === selectedOrder?.id) {
+			setSelectedOrder(updatedOrder)
+		}
+		setOrders(prevOrders => prevOrders.map(order => order.id === updatedOrder.id ? updatedOrder : order))
+	}, [selectedOrder])
+
+	const addOrder = useCallback((newOrder: Order) => {
+		setOrders((oldOrders) => {
+			if (currentPage !== 1) {
+				return oldOrders
+			}
+			// Maybe remove last order, to keep the same number of orders in the list, since we are adding a new one at the beginning
+			return [newOrder, ...oldOrders]
+		})
+	}, [currentPage])
+
 	useEffect(() => {
 		fetchOrders(1)
 	}, [fetchOrders])
+
+	useEffect(() => {
+		socket.on("new-order", addOrder)
+		socket.on("update-order", updateOrders)
+		return () => {
+			socket.off("new-order", addOrder)
+			socket.off("update-order", updateOrders)
+		}
+	}, [updateOrders, addOrder])
 
 	return (
 		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex">
