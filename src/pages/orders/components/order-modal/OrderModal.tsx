@@ -42,7 +42,7 @@ export function OrderModal({
 					products: products.map(product => ({
 						id: product.id,
 						quantity: product.quantity,
-						ingredients: product.ingredients.filter(ingredient => ingredient.removed).map(ingredient => ingredient.id)
+						ingredients: product.ingredients.filter(ingredient => !ingredient.removed).map(ingredient => ingredient.id)
 					})),
 				}
 			})
