@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom"
 import { AdminLayout } from "../layout/admin-layout/AdminLayout"
 import { ChatContextProvider } from "../pages/customer-support/context/chat/ChatProvider"
 import { WebSocketContextProvider } from "../pages/customer-support/context/web-socket/WebSocketProvider"
-import { ChatPage2 } from "../pages/customer-support2/CustomerSupport2"
+import { ChatPage } from "../pages/customer-support/CustomerSupport"
 import IngredientsPage from "../pages/ingredients/IngredientsPage"
 import LoginPage from "../pages/login/LoginPage"
 import { OrdersPage } from "../pages/orders/OrdersPage"
@@ -32,7 +32,7 @@ export const router = createBrowserRouter([
 				path: "/atendimento",
 				element: (
 					<ChatContextProvider>
-						<ChatPage2 />
+						<ChatPage />
 					</ChatContextProvider>
 				)
 			},

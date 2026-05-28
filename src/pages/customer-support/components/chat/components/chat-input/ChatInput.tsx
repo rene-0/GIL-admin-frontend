@@ -1,6 +1,6 @@
 import { useContext, useState } from "react"
 import { AxiosHttpClient } from "../../../../../../helpers/axios-http-client"
-import { ChatContext } from "../../../../../customer-support/context/chat/ChatContext"
+import { ChatContext } from "../../../../context/chat/ChatContext"
 
 export function ChatInput() {
 	const [message, setMessage] = useState('')

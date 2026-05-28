@@ -1,29 +1,17 @@
 import { useContext } from "react"
-import { Card } from "../../ui/Card"
 import { Chat } from "./components/chat/Chat"
-import { ContactList } from "./components/contacts-list/ContactList"
+import { Conversations } from "./components/conversations/Conversations"
 import { ChatContext } from "./context/chat/ChatContext"
 
-export default function CustomerSupport() {
-	const { states: { selectedContact } } = useContext(ChatContext)
-	return (
-		<div className="text-zinc-100 h-[calc(100vh-120px)] overflow-hidden">
-			<div className="mx-auto max-w-7xl p-4 h-full">
-				<div className="grid gap-4 lg:grid-cols-[360px_1fr] h-full">
-					<ContactList />
-					<Card className="flex flex-col overflow-hidden p-0">
-						{!selectedContact ? (
-							<div className="flex flex-1 items-center justify-center p-8 text-zinc-400">
-								Selecione uma conversa para começar.
-							</div>
-						) : (
-							// Procurar uma maneira eficiente de memorizar o componente filhos de chat
-							// Provavelmente também remover key pois ela força a desmontagem do componente e consequentemente a perda de estado
-							<Chat key={selectedContact?.id} />
-						)}
-					</Card>
-				</div>
-			</div>
-		</div>
-	)
+export function ChatPage() {
+  const { states: { selectedConversation } } = useContext(ChatContext)
+  return (
+    <main className="flex-1 flex h-screen text-zinc-100 overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.10),transparent_30%)]" />
+      <div className="relative z-10 flex w-full gap-4">
+        <Conversations />
+        {selectedConversation?.id && <Chat />}
+      </div>
+    </main>
+  )
 }

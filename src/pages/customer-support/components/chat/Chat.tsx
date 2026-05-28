@@ -1,13 +1,13 @@
-import { ChatHeader } from "./chat-header/ChatHeader"
-import { ChatMessageInput } from "./chat-message-input/ChatMessageInput"
-import { ChatMessages } from "./chat-messages/ChatMessages"
+import { ChatHead } from "./components/chat-head/ChatHead"
+import { ChatInput } from "./components/chat-input/ChatInput"
+import { ChatMessages } from "./components/chat-messages/ChatMessages"
 
 export function Chat() {
 	return (
-		<div className="flex flex-col h-full">
-			<ChatHeader />
+		<section className="flex-1 rounded-3xl border border-white/5 bg-white/3 backdrop-blur-xl flex flex-col">
+			<ChatHead />
 			<ChatMessages />
-			<ChatMessageInput />
-		</div>
+			<ChatInput />
+		</section>
 	)
 }

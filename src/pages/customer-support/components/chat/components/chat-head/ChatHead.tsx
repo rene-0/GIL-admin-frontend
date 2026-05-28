@@ -1,6 +1,6 @@
 import { useContext } from "react"
 import { AxiosHttpClient } from "../../../../../../helpers/axios-http-client"
-import { ChatContext } from "../../../../../customer-support/context/chat/ChatContext"
+import { ChatContext } from "../../../../context/chat/ChatContext"
 
 const selectedButtonStyle = 'bg-sky-500 shadow-sky-500/20 hover:bg-sky-400 font-medium text-white shadow-lg'
 const unselectedButtonStyle = 'border border-white/5 bg-white/3 text-zinc-300 hover:bg-white/6'

@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef } from "react"
-import { ChatContext } from "../../../../../customer-support/context/chat/ChatContext"
+import { ChatContext } from "../../../../context/chat/ChatContext"
 import { ChatMessage } from "./components/ChatMessage"
 
 export function ChatMessages() {

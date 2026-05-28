@@ -1,7 +1,7 @@
 import { X } from "lucide-react"
 import { useContext } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
-import { ChatContext } from "../../../customer-support/context/chat/ChatContext"
+import { ChatContext } from "../../context/chat/ChatContext"
 
 const conversationModeStyles = {
 	ai: 'border-sky-500/20 bg-sky-500/8 text-sky-300',
