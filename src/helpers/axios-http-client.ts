@@ -72,7 +72,8 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    const errorMessage = error.response?.data?.message || error.message || "An unexpected error occurred"
+    // const errorMessage = error.response?.data?.message || error.message || "An unexpected error occurred"
+    const errorMessage = error.message || "An unexpected error occurred"
 
     console.log("HTTP Error:", {
       status: error.response?.status,
