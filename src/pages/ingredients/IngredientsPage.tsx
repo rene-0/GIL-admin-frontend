@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../helpers/axios-http-client"
 import { Ingredient } from "../../models/types/Ingredient"
-import Button from "../../ui/Button"
-import { Card } from "../../ui/Card"
-import { Table } from "../../ui/Table"
-import { IngredientModal } from "./components/ingredient-modal/IngredientModal"
+import { IngredientsHead } from "./components/ingredients-head/IngredientHead"
+import { IngredientModal } from "./components/ingredients-modal/IngredientModal"
+import { IngredientsPagination } from "./components/ingredients-pagination/IngredientsPagination"
+import { IngredientsTable } from "./components/ingredients-table/IgredientsTable"
 
 type FetchIngredientsResponse = {
 	data: Ingredient[]
@@ -76,70 +76,20 @@ export default function IngredientsPage() {
 	}, [fetchIngredients])
 
 	return (
-		<div className="flex flex-col gap-4">
-			<Card>
-				<div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-					<div>
-						<div className="text-sm text-zinc-400">Ingredientes</div>
-						<div className="text-base font-semibold">Controle de estoque</div>
-					</div>
-					<div className="flex gap-2">
-						<input
-							className="w-full rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-sm outline-none placeholder:text-zinc-500 focus:border-zinc-700 md:w-80"
-							placeholder="Buscar ingrediente..."
-						/>
-						<Button color="emerald" onClick={handleAddIngredient}>
-							+ Novo
-						</Button>
-					</div>
-				</div>
-			</Card>
-			<Table>
-				<thead className="bg-zinc-950 text-left text-xs uppercase tracking-wide text-zinc-500">
-					<tr>
-						<th className="px-4 py-3">Ingrediente</th>
-						<th className="px-4 py-3"></th>
-					</tr>
-				</thead>
-				<tbody>
-					{ingredients.map((ingredient) => {
-						return (
-							<tr key={ingredient.id} className="border-t border-zinc-800 bg-zinc-950">
-								<td className="px-4 py-3 font-medium">{ingredient.name}</td>
-								<td className="px-4 py-3 text-right">
-									<button
-										className="rounded-xl border border-zinc-800 bg-zinc-950/40 px-3 py-2 text-xs hover:bg-zinc-900/60"
-										onClick={() => handleEditIngredient(ingredient)}
-									>
-										Editar
-									</button>
-								</td>
-							</tr>
-						)
-					})}
-				</tbody>
-			</Table>
-			<div className="flex items-center justify-between">
-				<div className="text-sm text-zinc-400">
-					Página {currentPage} de {totalPages}
-				</div>
-				<div className="flex gap-2">
-					<Button className="bg-zinc-950 hover:bg-zinc-900" onClick={handlePreviousPage} disabled={currentPage === 1}>
-						Anterior
-					</Button>
-					<Button className="bg-zinc-950 hover:bg-zinc-900" onClick={handleNextPage} disabled={currentPage === totalPages}>
-						Próximo
-					</Button>
-				</div>
-			</div>
+		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex flex-col">
+			<section className="flex-1 flex flex-col p-6 border-r border-[#1d1f24]">
+				<IngredientsHead openIngredientsModal={handleAddIngredient} />
+				<IngredientsTable ingredients={ingredients} handleEditIngredient={handleEditIngredient} />
+				<IngredientsPagination currentPage={currentPage} totalPages={totalPages} onPreviousPage={handlePreviousPage} onNextPage={handleNextPage} />
+			</section>
 			<IngredientModal
 				isOpen={isModalOpen}
 				onClose={() => setIsModalOpen(false)}
-				onSave={handleSaveIngredient}
-				ingredient={currentIngredient}
 				mode={modalMode}
+				ingredient={currentIngredient}
+				onSave={handleSaveIngredient}
 			/>
-		</div>
+		</main>
 	)
 }
 
