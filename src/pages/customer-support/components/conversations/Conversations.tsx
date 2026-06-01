@@ -8,7 +8,11 @@ const conversationModeStyles = {
 	agent: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
 }
 
-export function Conversations() {
+type ConversationsProps = {
+	collapsed?: boolean
+}
+
+export function Conversations({ collapsed }: ConversationsProps) {
 	const { selectConversation, updateConversation, states: { selectedConversation, conversations } } = useContext(ChatContext)
 
 	async function closeConversation(event: React.MouseEvent<HTMLSpanElement, MouseEvent>, conversationId: string) {
@@ -26,7 +30,7 @@ export function Conversations() {
 	}
 
 	return (
-		<aside className="w-90 shrink-0 rounded-3xl border border-white/5 bg-white/3 backdrop-blur-xl overflow-hidden flex flex-col">
+		<aside className={`rounded-3xl border border-white/5 bg-white/3 backdrop-blur-xl overflow-hidden flex flex-col transition-all duration-300 ease-in-out ${collapsed ? 'w-0 opacity-0 pointer-events-none' : 'w-90'}`}>
 			<div className="border-b border-white/5 p-4">
 				<div className="flex items-center justify-between">
 					<h2 className="text-sm font-semibold tracking-wide">Conversas</h2>

@@ -1,15 +1,44 @@
-import { useContext } from "react"
+import { Package } from "lucide-react"
+import { useContext, useState } from "react"
 import { AxiosHttpClient } from "../../../../../../helpers/axios-http-client"
 import { ChatContext } from "../../../../context/chat/ChatContext"
 
 const selectedButtonStyle = 'bg-sky-500 shadow-sky-500/20 hover:bg-sky-400 font-medium text-white shadow-lg'
 const unselectedButtonStyle = 'border border-white/5 bg-white/3 text-zinc-300 hover:bg-white/6'
 
-export function ChatHead() {
+type ChatHeadProps = {
+	onOpenOrderDrawer: () => void
+}
+
+export function ChatHead({ onOpenOrderDrawer }: ChatHeadProps) {
 	const { states: { selectedConversation }, updateConversation } = useContext(ChatContext)
+	const [shake, setShake] = useState(false)
 	const isAiMode = selectedConversation?.mode === 'ai'
 
+	const openOrderDrawerWrapper = () => {
+		if (isAiMode) {
+			handleError()
+			return
+		}
+		onOpenOrderDrawer()
+	}
+
+	const handleError = () => {
+		setShake(false)
+
+		requestAnimationFrame(() => {
+			setShake(true)
+		})
+
+		setTimeout(() => {
+			setShake(false)
+		}, 400)
+	}
+
 	const handleTakeControl = async () => {
+		if (!isAiMode) {
+			return
+		}
 		try {
 			await AxiosHttpClient.request({
 				url: `/conversations/${selectedConversation?.id}`,
@@ -38,13 +67,20 @@ export function ChatHead() {
 					</div>
 				</div>
 				<div className="flex items-center gap-2">
-					<button className={`cursor-pointer rounded-2xl px-4 py-2 text-sm transition-colors ${isAiMode ? unselectedButtonStyle : selectedButtonStyle}`} onClick={handleTakeControl}>
+					<button className={`transition-colors ${shake ? "animate-shake" : ""} cursor-pointer rounded-2xl px-4 py-2 text-sm ${isAiMode ? unselectedButtonStyle : selectedButtonStyle} `} onClick={handleTakeControl}>
 						Assumir atendimento
 					</button>
 					<button
 						disabled={!isAiMode}
-						className={`rounded-2xl px-4 py-2 text-sm transition-colors ${isAiMode ? selectedButtonStyle : unselectedButtonStyle} disabled:cursor-not-allowed disabled:opacity-50`}>
+						className={`cursor-pointer rounded-2xl px-4 py-2 text-sm transition-colors ${isAiMode ? selectedButtonStyle : unselectedButtonStyle} disabled:cursor-not-allowed disabled:opacity-50`}>
 						IA ativa
+					</button>
+					<button
+						onClick={openOrderDrawerWrapper}
+						className="cursor-pointer rounded-2xl px-4 py-2 text-sm border border-white/5 bg-[#181a1f] text-zinc-200 hover:bg-[#1d2026] transition flex items-center gap-2"
+					>
+						<Package size={16} />
+						Criar pedido
 					</button>
 				</div>
 			</div>

@@ -2,4 +2,32 @@
 
 :root {
   color-scheme: dark;
+  --shake-factor: 2px;
+}
+
+@theme {
+  --animate-shake: shake 0.4s ease-in-out;
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  20% {
+    transform: translateY(calc(var(--shake-factor) * -1));
+  }
+
+  40% {
+    transform: translateY(var(--shake-factor));
+  }
+
+  60% {
+    transform: translateY(calc(var(--shake-factor) * -1));
+  }
+
+  80% {
+    transform: translateY(var(--shake-factor));
+  }
 }
