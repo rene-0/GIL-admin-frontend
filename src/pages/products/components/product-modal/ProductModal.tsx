@@ -1,146 +1,209 @@
+import { Beef, DollarSign, Hamburger, Loader2, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Ingredient } from "../../../../models/types/Ingredient"
 import { Product } from "../../../../models/types/Product"
 import Button from "../../../../ui/Button"
-import Modal from "../../../../ui/Modal"
+import { IngredientSearchInput } from "./components/IngredientSearchInput"
+import { ProductIngredient } from "./components/ProductIgredient"
 
+type FormProduct = Omit<Product, 'createdAt' | 'updatedAt' | 'id'> & { id?: string }
+
+const emptyProduct: FormProduct = {
+	name: '',
+	price: 0,
+	ingredients: [],
+}
 
 interface ProductModalProps {
 	isOpen: boolean
 	onClose: () => void
 	onSave: () => void
-	product?: Product
-	mode: 'add' | 'edit'
+	selectedProductId?: string
 }
 
-const emptyProduct: Product = { id: '', name: '', price: 0, ingredients: [], createdAt: '', updatedAt: '' }
+export function ProductModal({ isOpen, onClose, onSave, selectedProductId }: ProductModalProps) {
+	const [product, setProduct] = useState<FormProduct>(emptyProduct)
+	const [isLoading, setIsLoading] = useState(false)
 
-export function ProductModal({ isOpen, onClose, onSave, product, mode }: ProductModalProps) {
-	const [formData, setFormData] = useState<Product>(product || emptyProduct)
-	const [selectedIngredientId, setSelectedIngredientId] = useState('')
-	const [availableIngredients, setAvailableIngredients] = useState<Ingredient[]>([])
+	const mode = selectedProductId ? 'edit' : 'add'
 
-	const notAddedIngredients = availableIngredients.filter((ingredient) => !formData.ingredients.some(ing => ing.id === ingredient.id))
-
-	const addIngredient = () => {
-		if (selectedIngredientId) {
-			const ingredient = notAddedIngredients.find(ing => ing.id === selectedIngredientId)
-			if (ingredient) {
-				setFormData({ ...formData, ingredients: [...formData.ingredients, ingredient] })
-			}
-			setSelectedIngredientId('')
-		}
+	const addIngredient = (ingredient: Ingredient) => {
+		setProduct((oldProduct) => ({ ...oldProduct, ingredients: [...oldProduct.ingredients, ingredient] }))
 	}
 
-	const removeIngredient = (index: number) => {
-		setFormData({ ...formData, ingredients: formData.ingredients.filter((_, i) => i !== index) })
+	const removeIngredient = (removedIndex: number) => {
+		setProduct((oldProduct) => ({ ...oldProduct, ingredients: product.ingredients.filter((_, index) => index !== removedIndex) }))
 	}
 
-	const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault()
 		try {
 			const productData = {
-				name: formData.name,
-				price: formData.price,
-				ingredientIds: formData.ingredients.map(ingredient => ingredient.id)
+				name: product.name,
+				price: product.price,
+				ingredientIds: product.ingredients.map(ingredient => ingredient.id)
 			}
+
 			if (mode === 'add') {
 				await AxiosHttpClient.request({ method: 'POST', url: '/products', data: productData })
 			} else {
 				await AxiosHttpClient.request({ method: 'PUT', url: `/products/${product?.id}`, data: productData })
 			}
+
 			onSave()
 			onClose()
 		} catch (error) {
 			console.error('Erro ao salvar produto:', error)
-			// TODO: Mostrar toast de erro
+		} finally {
+			setIsLoading(false)
 		}
 	}
 
 	useEffect(() => {
-		if (isOpen) {
-			const fetchIngredients = async () => {
-				try {
-					const response = await AxiosHttpClient.request<Ingredient[]>({ method: 'GET', url: '/ingredients' })
-					setAvailableIngredients(response)
-				} catch (error) {
-					console.error('Erro ao buscar ingredientes:', error)
-					setAvailableIngredients([])
-				}
+		const fetchProduct = async (productId: string) => {
+			try {
+				setIsLoading(true)
+				const product = await AxiosHttpClient.request<Product>({
+					method: 'GET',
+					url: `/products/${productId}`
+				})
+				setProduct({
+					id: product.id,
+					name: product.name,
+					price: product.price,
+					ingredients: product.ingredients
+				})
+			} catch (error) {
+				console.error('Erro ao buscar produto:', error)
+			} finally {
+				setIsLoading(false)
 			}
-			fetchIngredients()
+		}
+
+		if (mode === 'edit' && selectedProductId && isOpen) {
+			fetchProduct(selectedProductId)
+		}
+	}, [isOpen, selectedProductId, mode])
+
+	useEffect(() => {
+		if (!isOpen) {
+			setProduct(emptyProduct)
 		}
 	}, [isOpen])
 
+	if (!isOpen) {
+		return null
+	}
+
 	return (
-		<Modal isOpen={isOpen} onClose={onClose}>
-			<h2 className="mb-4 text-lg font-semibold text-white">
-				{mode === 'add' ? 'Adicionar Produto' : 'Editar Produto'}
-			</h2>
-			<form onSubmit={handleSubmit} className="space-y-4">
-				<div>
-					<label className="block text-sm font-medium text-zinc-300">Nome</label>
-					<input
-						type="text"
-						value={formData.name}
-						onChange={(event) => setFormData({ ...formData, name: event.target.value })}
-						className="mt-1 w-full rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-white focus:border-zinc-500 focus:outline-none"
-						required
-					/>
-				</div>
-				<div>
-					<label className="block text-sm font-medium text-zinc-300">Preço</label>
-					<input
-						type="number"
-						step="0.01"
-						value={formData.price}
-						onChange={(event) => setFormData({ ...formData, price: parseFloat(event.target.value) || 0 })}
-						className="mt-1 w-full rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-white focus:border-zinc-500 focus:outline-none"
-						required
-					/>
-				</div>
-				<div>
-					<label className="block text-sm font-medium text-zinc-300">Ingredientes</label>
-					<div className="flex gap-2 mt-1">
-						<select
-							value={selectedIngredientId}
-							onChange={(event) => setSelectedIngredientId(event.target.value)}
-							className="flex-1 shrink min-w-0 rounded border border-zinc-700 bg-zinc-800 px-3 py-2 text-white focus:border-zinc-500 focus:outline-none"
-						>
-							<option value="">Selecione um ingrediente</option>
-							{notAddedIngredients.map((ingredients) => (
-								<option key={ingredients.id} value={ingredients.id}>
-									{ingredients.name}
-								</option>
-							))}
-						</select>
-						<Button className="size-10" type="button" onClick={addIngredient} color="emerald">+</Button>
+		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-6">
+			<div className="w-full max-w-2xl rounded-3xl border border-[#23252b] bg-[#111214] shadow-2xl overflow-hidden">
+				<div className="flex items-center justify-between px-8 py-6 border-b border-[#23252b]">
+					<div>
+						<h2 className="text-2xl font-semibold text-white">
+							{mode === 'add' ? 'Adicionar Produto' : 'Editar Produto'}
+						</h2>
+						<p className="text-sm text-zinc-500 mt-1">Preencha os dados e selecione os ingredientes do produto.</p>
 					</div>
-					<ul className="mt-5 space-y-1 max-h-32 overflow-y-auto">
-						{formData.ingredients.map((ingredient, index) => (
-							<li key={index} className="flex items-center justify-between bg-zinc-800 px-3 py-2 rounded">
-								<span>{ingredient.name}</span>
-								<button
-									type="button"
-									onClick={() => removeIngredient(index)}
-									className="text-red-400 hover:text-red-300 text-lg cursor-pointer"
-								>
-									×
-								</button>
-							</li>
-						))}
-					</ul>
+					<button
+						onClick={onClose}
+						className="w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
+					>
+						<X size={18} />
+					</button>
 				</div>
-				<div className="flex justify-end space-x-2">
-					<Button type="button" onClick={onClose}>
-						Cancelar
-					</Button>
-					<Button type="submit" color="emerald">
-						Salvar
-					</Button>
-				</div>
-			</form>
-		</Modal>
+				<form onSubmit={handleSubmit} className="p-8 max-h-[75vh] overflow-y-auto space-y-8">
+					<section className="flex">
+						<div className="flex-1 mr-4">
+							<div className="flex items-center gap-3 mb-4">
+								<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+									<Hamburger size={18} />
+								</div>
+								<div>
+									<h3 className="text-lg font-medium text-white">Nome</h3>
+									<p className="text-sm text-zinc-500">Obrigatório</p>
+								</div>
+							</div>
+							<div className="h-12 rounded-xl border border-[#23252b] bg-[#111214] px-4 flex items-center gap-3">
+								<input
+									type="text"
+									value={product.name}
+									onChange={(event) => setProduct({ ...product, name: event.target.value })}
+									placeholder="Nome do produto"
+									className="flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
+								/>
+								{isLoading && (
+									<Loader2
+										size={16}
+										className="animate-spin text-zinc-500"
+									/>
+								)}
+							</div>
+						</div>
+						<div>
+							<div className="flex items-center gap-3 mb-4">
+								<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+									<DollarSign size={18} />
+								</div>
+								<div>
+									<h3 className="text-lg font-medium text-white">Preço</h3>
+									<p className="text-sm text-zinc-500">Obrigatório</p>
+								</div>
+							</div>
+							<div className="h-12 rounded-xl border border-[#23252b] bg-[#111214] px-4 flex items-center gap-3">
+								<input
+									type="number"
+									step="0.01"
+									value={product.price}
+									onChange={(event) => setProduct({ ...product, price: parseFloat(event.target.value) || 0 })}
+									placeholder="Preço do produto"
+									className="flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
+								/>
+								{isLoading && (
+									<Loader2
+										size={16}
+										className="animate-spin text-zinc-500"
+									/>
+								)}
+							</div>
+						</div>
+					</section>
+					<section>
+						<div className="flex items-center gap-3 mb-4">
+							<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+								<Beef size={18} />
+							</div>
+							<div>
+								<h3 className="text-lg font-medium text-white">Ingredientes</h3>
+								<p className="text-sm text-zinc-500">Escolha os ingredientes que fazem parte deste produto.</p>
+							</div>
+						</div>
+						<IngredientSearchInput onSelect={(ingredient) => addIngredient(ingredient)} />
+						<div className="space-y-5 mt-5">
+							{product.ingredients.map((ingredient, index) => (
+								<ProductIngredient
+									key={`${index}-${ingredient.id}-${ingredient.name}`}
+									ingredient={ingredient}
+									onRemoveIngredient={() => removeIngredient(index)}
+								/>
+							))}
+						</div>
+					</section>
+					<div className="flex justify-end gap-3">
+						<button
+							type="button"
+							onClick={onClose}
+							className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition"
+						>
+							Cancelar
+						</button>
+						<Button type="submit" color="emerald" className="h-12 px-6">
+							Salvar Produto
+						</Button>
+					</div>
+				</form>
+			</div>
+		</div>
 	)
 }
