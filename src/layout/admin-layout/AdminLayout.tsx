@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom"
-import './AdminLayout.css'
 import { Sidebar } from "./components/Sidebar"
 
 export function AdminLayout() {
