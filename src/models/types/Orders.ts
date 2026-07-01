@@ -1,6 +1,6 @@
 import { Admin } from "./Admin"
 import { Contact } from "./Contact"
-import { Product } from "./Product"
+import { OrderProduct } from "./OrderProduct"
 
 export type Order = {
   id: string
@@ -8,7 +8,7 @@ export type Order = {
   admin?: Admin
   user?: unknown
   contact?: Contact
-  products: Array<Product & { quantity: number }>
+  orderProducts: OrderProduct[]
   total: number
   createdAt: string
   updatedAt: string

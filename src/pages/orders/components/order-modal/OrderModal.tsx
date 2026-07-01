@@ -4,7 +4,9 @@ import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Contact } from "../../../../models/types/Contact"
 import { Ingredient } from "../../../../models/types/Ingredient"
 import { Order } from "../../../../models/types/Orders"
+import { PaginatedResponse } from "../../../../models/types/PaginatedResponse"
 import { Product } from "../../../../models/types/Product"
+import { AppToast } from "../../../../ui/toast/Toast"
 import { ContactSearchInput } from "./components/contact-search-input/ContactSearchInput"
 import { ProductSearchInput } from "./components/product-search-input/ProductSearchInput"
 import { OrderProduct } from "./components/product/OrderProduct"
@@ -13,6 +15,7 @@ type OrderModalProps = {
 	open: boolean
 	selectedOrderId?: string
 	onClose: () => void
+	onSave: () => void
 }
 
 type IngredientType = Ingredient & { removed: boolean }
@@ -26,6 +29,7 @@ export function OrderModal({
 	open,
 	selectedOrderId,
 	onClose,
+	onSave
 }: OrderModalProps) {
 	const [products, setProducts] = useState<OrderProductTpe[]>([])
 	const [contact, setContact] = useState<Contact>()
@@ -46,20 +50,33 @@ export function OrderModal({
 					})),
 				}
 			})
+			AppToast.success({ title: 'Sucesso', description: 'Pedido criado' })
+			onSave()
 		} catch (error) {
 			console.log('Error', error)
+			AppToast.error({ title: 'Erro', description: 'Falha ao criar pedido' })
 		}
 	}
 
 	const updateOrder = async () => {
 		try {
 			await AxiosHttpClient.request({
-				url: '/orders',
+				url: `/orders/${selectedOrderId}`,
 				method: 'PUT',
-				data: {}
+				data: {
+					contactId: contact?.id,
+					products: products.map(product => ({
+						id: product.id,
+						quantity: product.quantity,
+						ingredients: product.ingredients.filter(ingredient => !ingredient.removed).map(ingredient => ingredient.id)
+					}))
+				}
 			})
+			AppToast.success({ title: 'Sucesso', description: 'Pedido atualizado' })
+			onSave()
 		} catch (error) {
 			console.log('Error', error)
+			AppToast.error({ title: 'Erro', description: 'Falha ao atualizar pedido' })
 		}
 	}
 
@@ -69,7 +86,6 @@ export function OrderModal({
 		} else {
 			updateOrder()
 		}
-		onClose()
 	}
 
 	const loadOrder = async (orderId: string) => {
@@ -79,13 +95,37 @@ export function OrderModal({
 				method: 'GET'
 			})
 			setContact(order.contact)
-			setProducts(order.products.map(product => ({
-				...product,
-				// quantity: 1,
-				ingredients: product.ingredients.map(ingredient => ({ ...ingredient, removed: false }))
-			})))
+			const paginatedProducts = await AxiosHttpClient.request<PaginatedResponse<Product[]>>({
+				url: `/products`,
+				method: 'GET',
+				params: {
+					ids: order.orderProducts.map(orderProduct => orderProduct.product.id)
+				},
+				paramsSerializer: {
+					indexes: null,
+				},
+			})
+			const products = paginatedProducts.data
+			const productIngredients: Record<string, Ingredient[]> = {}
+			products.forEach(product => {
+				productIngredients[product.id] = product.ingredients
+			})
+
+			setProducts(
+				order.orderProducts.map(orderProduct => {
+					const product = orderProduct.product
+					const orderProductIngredientIds = product.ingredients.map(({ id }) => id)
+					const ingredients = productIngredients[product.id].map(ingredient => ({ ...ingredient, removed: !orderProductIngredientIds.includes(ingredient.id) }))
+					return {
+						...product,
+						ingredients: ingredients,
+						quantity: orderProduct.quantity
+					}
+				})
+			)
 		} catch (error) {
 			console.log('Error', error)
+			AppToast.error({ title: 'Erro', description: 'Falha ao carregar pedido para edição' })
 		}
 	}
 
@@ -132,14 +172,10 @@ export function OrderModal({
 	}
 
 	useEffect(() => {
-		if (selectedOrderId) {
+		if (open && selectedOrderId) {
 			loadOrder(selectedOrderId)
 		}
-		// else {
-		// 	setContact(undefined)
-		// 	setProducts([])
-		// }
-	}, [selectedOrderId])
+	}, [open, selectedOrderId])
 
 	useEffect(() => {
 		if (!open) {
@@ -233,14 +269,14 @@ export function OrderModal({
 						</div>
 					</section>
 				</div>
-				<div className="px-8 py-6 border-t border-[#23252b] bg-[#0f1013] flex items-center justify-end gap-4">
+				<div className="cursor-pointer px-8 py-6 border-t border-[#23252b] bg-[#0f1013] flex items-center justify-end gap-4">
 					<button
 						onClick={onClose}
 						className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition"
 					>
 						Cancelar
 					</button>
-					<button onClick={saveOrder} className="h-12 px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition">
+					<button onClick={saveOrder} className="cursor-pointer h-12 px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition">
 						{mode === "create" ? "Criar Pedido" : "Salvar Alterações"}
 					</button>
 				</div>

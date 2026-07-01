@@ -1,5 +1,7 @@
 import { Hamburger } from "lucide-react"
+import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Order } from "../../../../models/types/Orders"
+import { AppToast } from "../../../../ui/toast/Toast"
 import "./OrdersDetails.css"
 
 type OrdersDetailProps = {
@@ -31,6 +33,26 @@ const statusColor: Record<OrderStatus, string> = {
 }
 
 export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailProps) {
+	const updateOrderStatus = async (orderId: string | undefined, status: OrderStatus) => {
+		try {
+			if (!orderId) {
+				return
+			}
+
+			await AxiosHttpClient.request({
+				url: `/orders/${orderId}`,
+				method: 'PUT',
+				data: {
+					status
+				}
+			})
+			AppToast.success({ title: 'Sucesso', description: 'Status do pedido atualizado' })
+		} catch (error) {
+			console.log('Error', error)
+			AppToast.error({ title: 'Error', description: 'Falha ao atualizar status do pedido' })
+		}
+	}
+
 	return (
 		<aside data-active={!!selectedOrder?.id} className="w-105 p-6 bg-[#0f1013] data-[active=true]:flex flex-col hidden">
 			<div className="flex items-start justify-between mb-6">
@@ -44,8 +66,8 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 					<button
 						key={selectedOrder?.id + status.value}
 						type="button"
-						// onClick={() => updateOrderStatus(order.id, status.value)}
-						className={`rounded-lg px-3 py-2 text-sm transition-all border ${selectedOrder?.status === status.value ? statusColor[status.value] : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-600'}`}
+						onClick={() => updateOrderStatus(selectedOrder?.id, status.value)}
+						className={`cursor-pointer rounded-lg px-3 py-2 text-sm transition-all border ${selectedOrder?.status === status.value ? statusColor[status.value] : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-600'}`}
 					>
 						{status.label}
 					</button>
@@ -75,15 +97,16 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 					<h4 className="font-medium">Produtos</h4>
 				</div>
 				<div className="space-y-5 max-h-80 overflow-y-auto">
-					{selectedOrder?.products.map((product, index) => (
-						<div key={`${selectedOrder?.id}-${product.id}-${product.name}-${index}`} className="flex flex-col mr-2">
+					{selectedOrder?.orderProducts.map((orderProduct, index) => (
+						<div key={`${selectedOrder?.id}-${orderProduct.product.id}-${orderProduct.product.name}-${index}`} className="flex flex-col mr-2">
 							<div className="flex items-center">
 								<div className="text-emerald-400 mr-1"><Hamburger size={18} /></div>
-								<p className="text-sm font-medium">{product.name}</p>
-								<p className="text-sm font-black ml-auto">{product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+								<div className="font-bold text-sm text-zinc-50 mr-2">{orderProduct.quantity}x</div>
+								<p title={orderProduct.product.name} className="text-sm font-medium truncate max-w-50">{orderProduct.product.name}</p>
+								<p className="text-sm font-black ml-auto">{orderProduct.product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
 							</div>
 							<ul>
-								{product.ingredients.map((ingredient) => <li className="text-xs text-zinc-500 mt-1 ml-8 list-disc">{ingredient.name}</li>)}
+								{orderProduct.product.ingredients.map((ingredient) => <li key={`${orderProduct.product.id}-${ingredient.id}`} className="text-xs text-zinc-500 mt-1 ml-8 list-disc">{ingredient.name}</li>)}
 							</ul>
 						</div>
 					))}

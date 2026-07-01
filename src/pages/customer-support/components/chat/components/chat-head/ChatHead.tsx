@@ -68,12 +68,12 @@ export function ChatHead({ onOpenOrderDrawer }: ChatHeadProps) {
 				</div>
 				<div className="flex items-center gap-2">
 					<button className={`transition-colors ${shake ? "animate-shake" : ""} cursor-pointer rounded-2xl px-4 py-2 text-sm ${isAiMode ? unselectedButtonStyle : selectedButtonStyle} `} onClick={handleTakeControl}>
-						Assumir atendimento
+						{isAiMode ? 'Assumir atendimento' : 'Atendente ativo'}
 					</button>
 					<button
 						disabled={!isAiMode}
 						className={`cursor-pointer rounded-2xl px-4 py-2 text-sm transition-colors ${isAiMode ? selectedButtonStyle : unselectedButtonStyle} disabled:cursor-not-allowed disabled:opacity-50`}>
-						IA ativa
+						{isAiMode ? 'IA ativa' : 'IA inativa'}
 					</button>
 					<button
 						onClick={openOrderDrawerWrapper}

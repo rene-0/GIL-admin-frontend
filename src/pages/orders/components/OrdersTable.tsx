@@ -3,7 +3,7 @@ import { OrderBadgeStatus } from "./OrderStatusBadge"
 
 type OrdersTableProps = {
 	orders: Order[]
-	selectOrder: (order: Order) => void
+	selectOrder: (orderId: Order['id']) => void
 }
 
 const formatDate = (date: string) => {
@@ -34,7 +34,7 @@ export function OrdersTable({ orders, selectOrder }: OrdersTableProps) {
 						<tr
 							key={`${order.id}-${index}`}
 							className="border-b border-[#23252b] hover:bg-[#1d2026] transition cursor-pointer"
-							onClick={() => selectOrder(order)}
+							onClick={() => selectOrder(order.id)}
 						>
 							<td className="px-6 text-sm">{order.id}</td>
 							<td className="px-6 text-sm text-zinc-300">{order.contact?.name || 'Estabelecimento'}</td>

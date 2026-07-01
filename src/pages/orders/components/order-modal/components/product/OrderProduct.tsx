@@ -31,11 +31,9 @@ export function OrderProduct({
 		<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] overflow-hidden">
 			<div className="p-5">
 				<div className="grid grid-cols-[1fr_100px_120px_44px] gap-4">
-					<input
-						type="text"
-						defaultValue={product.name}
-						className="h-12 rounded-xl border border-[#23252b] bg-[#111214] px-4 outline-none text-white"
-					/>
+					<div className="flex items-center h-12 rounded-xl border border-[#23252b] bg-[#111214] px-4 outline-none text-white">
+						{product.name}
+					</div>
 					<input
 						type="number"
 						defaultValue={product.quantity}
