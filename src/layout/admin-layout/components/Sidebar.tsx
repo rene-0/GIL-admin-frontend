@@ -43,6 +43,13 @@ export function Sidebar() {
 					<span className="h-2 w-2 rounded-full bg-amber-400 mr-1" />
 					Ingredientes
 				</NavLink>
+				<NavLink
+					to="/config"
+					className={({ isActive }) => `${linkBaseCss} ${isActive ? linkActiveCss : ""}`}
+				>
+					<span className="h-2 w-2 rounded-full bg-indigo-400 mr-1" />
+					Configurações
+				</NavLink>
 			</nav>
 			<div className="flex gap-2 mt-auto">
 				<div className="w-full flex-1 shrink-0 items-center px-4 py-3 rounded-xl text-sm transition text-zinc-400 hover:bg-[#181a1f] cursor-pointer">
