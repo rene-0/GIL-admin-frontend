@@ -44,6 +44,13 @@ export function Sidebar() {
 					Ingredientes
 				</NavLink>
 				<NavLink
+					to="/schedule"
+					className={({ isActive }) => `${linkBaseCss} ${isActive ? linkActiveCss : ""}`}
+				>
+					<span className="h-2 w-2 rounded-full bg-fuchsia-400 mr-1" />
+					Agenda
+				</NavLink>
+				<NavLink
 					to="/config"
 					className={({ isActive }) => `${linkBaseCss} ${isActive ? linkActiveCss : ""}`}
 				>

@@ -2,7 +2,7 @@ export type Configuration = {
   id: number
   configuration: {
     deliveryFee: number
-    storeStatus: string
+    storeStatus: "automatic" | "open" | "closed"
     whatsappKey: string
     geminiApiKey: string
     restaurantName: string
