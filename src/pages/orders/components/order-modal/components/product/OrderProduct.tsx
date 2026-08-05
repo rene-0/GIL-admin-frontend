@@ -16,9 +16,9 @@ type Product = {
 
 type OrderProductProps = {
 	product: Product
-	removeProduct: (productId: string) => void
-	toggleIngredient: (productId: string, ingredientId: string) => void
-	changeQuantity: (productId: string, quantity: number) => void
+	removeProduct: () => void
+	toggleIngredient: (ingredientId: string) => void
+	changeQuantity: (quantity: number) => void
 }
 
 export function OrderProduct({
@@ -38,12 +38,12 @@ export function OrderProduct({
 						type="number"
 						defaultValue={product.quantity}
 						className="h-12 rounded-xl border border-[#23252b] bg-[#111214] px-4 outline-none text-white"
-						onChange={(event) => changeQuantity(product.id, Number(event.currentTarget.value))}
+						onChange={(event) => changeQuantity(Number(event.currentTarget.value))}
 					/>
 					<div className="flex items-center h-12 rounded-xl font-bold px-4 outline-none text-white">{product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
 					<button
 						className="cursor-pointer h-12 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition flex items-center justify-center"
-						onClick={() => removeProduct(product.id)}
+						onClick={() => removeProduct()}
 					>
 						<Trash2 size={16} />
 					</button>
@@ -65,7 +65,7 @@ export function OrderProduct({
 								<button
 									key={ingredient.id}
 									className={`cursor-pointer h-10 px-4 rounded-xl border transition text-sm flex items-center gap-2 ${ingredient.removed ? `bg-red-500/10 border-red-500/20 text-red-300 line-through opacity-70` : `bg-[#1b1d23] border-[#2b2f38] text-white hover:bg-[#22252d]`}`}
-									onClick={() => toggleIngredient(product.id, ingredient.id)}
+									onClick={() => toggleIngredient(ingredient.id)}
 								>
 									{ingredient.name}
 								</button>

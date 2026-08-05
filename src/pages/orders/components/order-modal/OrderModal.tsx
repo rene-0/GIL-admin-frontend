@@ -140,24 +140,24 @@ export function OrderModal({
 		])
 	}
 
-	const removeProduct = (productId: string) => {
-		setProducts(oldProducts => oldProducts.filter(product => product.id !== productId))
+	const removeProduct = (removedIndex: number) => {
+		setProducts(oldProducts => oldProducts.filter((_, index) => index !== removedIndex))
 	}
 
-	const changeQuantity = (productId: string, quantity: number) => {
+	const changeQuantity = (changedIndex: number, quantity: number) => {
 		setProducts(current =>
-			current.map(product =>
-				product.id === productId
+			current.map((product, index) =>
+				index === changedIndex
 					? { ...product, quantity }
 					: product
 			)
 		)
 	}
 
-	const toggleIngredient = (productId: string, ingredientId: string) => {
+	const toggleIngredient = (changedIndex: number, ingredientId: string) => {
 		setProducts(current =>
-			current.map(product =>
-				product.id === productId
+			current.map((product, index) =>
+				index === changedIndex
 					? {
 						...product,
 						ingredients: product.ingredients.map(ingredient => (
@@ -248,11 +248,11 @@ export function OrderModal({
 						<div className="space-y-5">
 							{products.map((product, index) => (
 								<OrderProduct
-									key={`${index}-${product.id}-${product.name}`}
+									key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
 									product={product}
-									removeProduct={removeProduct}
-									changeQuantity={changeQuantity}
-									toggleIngredient={toggleIngredient}
+									removeProduct={() => removeProduct(index)}
+									changeQuantity={(quantity) => changeQuantity(index, quantity)}
+									toggleIngredient={(ingredientId) => toggleIngredient(index, ingredientId)}
 								/>
 							))}
 						</div>
