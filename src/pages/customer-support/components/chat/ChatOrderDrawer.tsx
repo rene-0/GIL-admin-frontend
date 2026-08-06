@@ -3,6 +3,7 @@ import { useContext, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Ingredient } from "../../../../models/types/Ingredient"
 import { Product } from "../../../../models/types/Product"
+import { AppToast } from "../../../../ui/toast/Toast"
 import { ProductSearchInput } from "../../../orders/components/order-modal/components/product-search-input/ProductSearchInput"
 import { OrderProduct } from "../../../orders/components/order-modal/components/product/OrderProduct"
 import { ConversationContext } from "../../context/conversation/ConversationContext"
@@ -38,9 +39,11 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 					})),
 				},
 			})
+			AppToast.success({ title: 'Sucesso', description: 'Pedido criado' })
 			onClose()
 		} catch (error) {
-			console.error('Error creating order', error)
+			console.log('Error', error)
+			AppToast.error({ title: 'Erro', description: 'Falha ao criar pedido' })
 		}
 	}
 
@@ -55,31 +58,31 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 		])
 	}
 
-	const removeProduct = (productId: string) => {
-		setProducts((oldProducts) => oldProducts.filter((product) => product.id !== productId))
+	const removeProduct = (removedIndex: number) => {
+		setProducts(oldProducts => oldProducts.filter((_, index) => index !== removedIndex))
 	}
 
-	const changeQuantity = (productId: string, quantity: number) => {
-		setProducts((current) =>
-			current.map((product) =>
-				product.id === productId
+	const changeQuantity = (changedIndex: number, quantity: number) => {
+		setProducts(current =>
+			current.map((product, index) =>
+				index === changedIndex
 					? { ...product, quantity }
 					: product
 			)
 		)
 	}
 
-	const toggleIngredient = (productId: string, ingredientId: string) => {
-		setProducts((current) =>
-			current.map((product) =>
-				product.id === productId
+	const toggleIngredient = (changedIndex: number, ingredientId: string) => {
+		setProducts(current =>
+			current.map((product, index) =>
+				index === changedIndex
 					? {
 						...product,
-						ingredients: product.ingredients.map((ingredient) =>
+						ingredients: product.ingredients.map(ingredient => (
 							ingredient.id === ingredientId
 								? { ...ingredient, removed: !ingredient.removed }
-								: ingredient
-						),
+								: { ...ingredient }
+						))
 					}
 					: product
 			)
@@ -146,12 +149,13 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 						<div className="space-y-5">
 							{products.length ? (
 								products.map((product, index) => (
+									/* Remove Math.random latter */
 									<OrderProduct
-										key={`${index}-${product.id}-${product.name}`}
+										key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
 										product={product}
-										removeProduct={removeProduct}
-										changeQuantity={changeQuantity}
-										toggleIngredient={toggleIngredient}
+										removeProduct={() => removeProduct(index)}
+										changeQuantity={(quantity) => changeQuantity(index, quantity)}
+										toggleIngredient={(ingredientId) => toggleIngredient(index, ingredientId)}
 									/>
 								))
 							) : (

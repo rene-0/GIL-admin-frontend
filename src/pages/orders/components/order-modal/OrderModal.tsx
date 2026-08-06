@@ -247,6 +247,7 @@ export function OrderModal({
 						</div>
 						<div className="space-y-5">
 							{products.map((product, index) => (
+								/* Remove Math.random latter */
 								<OrderProduct
 									key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
 									product={product}
