@@ -15,7 +15,7 @@ export function ChatMessages() {
 	const scrollContainerRef = useRef<HTMLDivElement>(null)
 	const topRef = useRef<HTMLDivElement>(null)
 
-	const { states: { selectedConversation }, updateConversation } = useContext(ConversationContext)
+	const { states: { selectedConversation } } = useContext(ConversationContext)
 
 	const scrollToBottom = () => {
 		const container = scrollContainerRef.current
@@ -94,7 +94,6 @@ export function ChatMessages() {
 	const addMessage = useCallback((message: Message) => {
 		const shouldScroll = isNearBottom()
 		setMessages((oldMessages) => [...oldMessages, message])
-		updateConversation(message.conversationId, { message })
 		requestAnimationFrame(() => {
 			if (shouldScroll) {
 				scrollToBottom()

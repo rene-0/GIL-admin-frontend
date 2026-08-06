@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Conversation } from "../../../../models/types/Conversation"
+import { Message } from "../../../../models/types/Message"
 import { socket } from "../web-socket/WebSocketProvider"
 import { ConversationContext } from "./ConversationContext"
 
@@ -37,6 +38,10 @@ export function ConversationContextProvider({ children }: ConversationContextPro
 		setSelectedConversationId(conversationId)
 	}
 
+	const onNewMessage = useCallback((message: Message) => {
+		updateConversation(message.conversationId, { message })
+	}, [updateConversation])
+
 	useEffect(() => {
 		const fetchConversations = async () => {
 			try {
@@ -55,13 +60,15 @@ export function ConversationContextProvider({ children }: ConversationContextPro
 	}, [])
 
 	useEffect(() => {
+		socket.on("new-message", onNewMessage)
 		socket.on("new-conversation", addConversation)
 		socket.on("update-conversation", updateConversationSocketWrapper)
 		return () => {
 			socket.off("new-conversation", addConversation)
 			socket.off("update-conversation", updateConversationSocketWrapper)
+			socket.off("new-message", onNewMessage)
 		}
-	}, [updateConversation, addConversation, updateConversationSocketWrapper])
+	}, [onNewMessage, updateConversation, addConversation, updateConversationSocketWrapper])
 
 	return (
 		<ConversationContext.Provider
