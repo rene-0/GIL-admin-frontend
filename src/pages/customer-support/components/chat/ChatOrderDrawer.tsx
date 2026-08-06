@@ -5,7 +5,7 @@ import { Ingredient } from "../../../../models/types/Ingredient"
 import { Product } from "../../../../models/types/Product"
 import { ProductSearchInput } from "../../../orders/components/order-modal/components/product-search-input/ProductSearchInput"
 import { OrderProduct } from "../../../orders/components/order-modal/components/product/OrderProduct"
-import { ChatContext } from "../../context/chat/ChatContext"
+import { ConversationContext } from "../../context/conversation/ConversationContext"
 
 type ChatOrderDrawerProps = {
 	open: boolean
@@ -21,7 +21,7 @@ type OrderProductType = Omit<Product, 'ingredients'> & {
 
 export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 	const [products, setProducts] = useState<OrderProductType[]>([])
-	const { states: { selectedConversation } } = useContext(ChatContext)
+	const { states: { selectedConversation } } = useContext(ConversationContext)
 	const contact = selectedConversation!.contact
 
 	const createOrder = async () => {

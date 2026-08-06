@@ -1,10 +1,10 @@
 import { useContext, useState } from "react"
 import { AxiosHttpClient } from "../../../../../../helpers/axios-http-client"
-import { ChatContext } from "../../../../context/chat/ChatContext"
+import { ConversationContext } from "../../../../context/conversation/ConversationContext"
 
 export function ChatInput() {
 	const [message, setMessage] = useState('')
-	const { states: { selectedConversation } } = useContext(ChatContext)
+	const { states: { selectedConversation } } = useContext(ConversationContext)
 	const isAiMode = selectedConversation?.mode === 'ai'
 
 	const sendMessage = async () => {

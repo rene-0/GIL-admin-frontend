@@ -2,7 +2,7 @@ import { X } from "lucide-react"
 import { useContext } from "react"
 import Markdown from "react-markdown"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
-import { ChatContext } from "../../context/chat/ChatContext"
+import { ConversationContext } from "../../context/conversation/ConversationContext"
 
 const conversationModeStyles = {
 	ai: 'border-sky-500/20 bg-sky-500/8 text-sky-300',
@@ -14,7 +14,7 @@ type ConversationsProps = {
 }
 
 export function Conversations({ collapsed }: ConversationsProps) {
-	const { selectConversation, updateConversation, states: { selectedConversation, conversations } } = useContext(ChatContext)
+	const { selectConversation, updateConversation, states: { selectedConversation, conversations } } = useContext(ConversationContext)
 
 	async function closeConversation(event: React.MouseEvent<HTMLSpanElement, MouseEvent>, conversationId: string) {
 		try {

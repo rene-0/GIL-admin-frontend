@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router-dom"
 import { AdminLayout } from "../layout/admin-layout/AdminLayout"
 import { ConfigurationsPage } from "../pages/configurations/ConfigurationsPage"
-import { ChatContextProvider } from "../pages/customer-support/context/chat/ChatProvider"
+import { ConversationContextProvider } from "../pages/customer-support/context/conversation/ConversationProvider"
 import { WebSocketContextProvider } from "../pages/customer-support/context/web-socket/WebSocketProvider"
 import { ChatPage } from "../pages/customer-support/CustomerSupport"
 import IngredientsPage from "../pages/ingredients/IngredientsPage"
@@ -35,9 +35,9 @@ export const router = createBrowserRouter([
 			{
 				path: "/atendimento",
 				element: (
-					<ChatContextProvider>
+					<ConversationContextProvider>
 						<ChatPage />
-					</ChatContextProvider>
+					</ConversationContextProvider>
 				)
 			},
 		],

@@ -1,7 +1,7 @@
 import { Package } from "lucide-react"
 import { useContext, useState } from "react"
 import { AxiosHttpClient } from "../../../../../../helpers/axios-http-client"
-import { ChatContext } from "../../../../context/chat/ChatContext"
+import { ConversationContext } from "../../../../context/conversation/ConversationContext"
 
 const selectedButtonStyle = 'bg-sky-500 shadow-sky-500/20 hover:bg-sky-400 font-medium text-white shadow-lg'
 const unselectedButtonStyle = 'border border-white/5 bg-white/3 text-zinc-300 hover:bg-white/6'
@@ -11,7 +11,7 @@ type ChatHeadProps = {
 }
 
 export function ChatHead({ onOpenOrderDrawer }: ChatHeadProps) {
-	const { states: { selectedConversation }, updateConversation } = useContext(ChatContext)
+	const { states: { selectedConversation }, updateConversation } = useContext(ConversationContext)
 	const [shake, setShake] = useState(false)
 	const isAiMode = selectedConversation?.mode === 'ai'
 

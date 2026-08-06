@@ -1,10 +1,10 @@
 import { useContext, useState } from "react"
 import { Chat } from "./components/chat/Chat"
 import { Conversations } from "./components/conversations/Conversations"
-import { ChatContext } from "./context/chat/ChatContext"
+import { ConversationContext } from "./context/conversation/ConversationContext"
 
 export function ChatPage() {
-  const { states: { selectedConversation } } = useContext(ChatContext)
+  const { states: { selectedConversation } } = useContext(ConversationContext)
   const [isOrderDrawerOpen, setIsOrderDrawerOpen] = useState(false)
 
   const openOrderDrawer = () => {
@@ -25,6 +25,7 @@ export function ChatPage() {
         <Conversations collapsed={isOrderDrawerOpen} />
         {selectedConversation?.id && (
           <Chat
+            key={selectedConversation.id}
             onOpenOrderDrawer={openOrderDrawer}
             onCloseOrderDrawer={onCloseOrderDrawer}
             isOrderDrawerOpen={isOrderDrawerOpen}
