@@ -47,8 +47,12 @@ export function IngredientModal({ isOpen, onClose, onSave, ingredient, mode }: I
 	}
 
 	useEffect(() => {
+		if (!isOpen) {
+			setFormData(emptyIngredient)
+			return
+		}
 		setFormData(ingredient || emptyIngredient)
-	}, [ingredient])
+	}, [ingredient, isOpen])
 
 	if (!isOpen) {
 		return null
