@@ -17,7 +17,7 @@ interface CustomerMessage extends BaseMessage {
 }
 
 interface AIMessage extends BaseMessage {
-  sender: "ai"
+  sender: "ai" | "automatic-schedule-reply" | "automatic-message-type-reply"
   adminId: null
 }
 

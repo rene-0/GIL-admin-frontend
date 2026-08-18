@@ -1,6 +1,7 @@
 import { X } from "lucide-react"
 import { useContext } from "react"
 import Markdown from "react-markdown"
+import remarkBreaks from "remark-breaks"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { ConversationContext } from "../../context/conversation/ConversationContext"
 
@@ -72,11 +73,10 @@ export function Conversations({ collapsed }: ConversationsProps) {
 											</div>
 										</div>
 										<div className="mt-3 line-clamp-2 text-sm text-zinc-400">
-											<Markdown>{conversation?.message?.content}</Markdown>
+											<Markdown remarkPlugins={[remarkBreaks]}>{conversation?.message?.content}</Markdown>
 										</div>
 										<div className="mt-3 flex items-center gap-2">
 											<span className={`rounded-full border py-1 px-2 text-[11px] transition-colors ${conversationModeStyles[conversation.mode]}`}>{conversationMode}</span>
-											{/* <span className="rounded-full border border-amber-500/20 bg-amber-500/10 px-2 py-1 text-[11px] text-amber-300">2 novas</span> */}
 										</div>
 									</div>
 								</div>
