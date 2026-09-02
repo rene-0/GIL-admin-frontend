@@ -1,4 +1,4 @@
-import { Package, Phone, X } from "lucide-react"
+import { CircleDollarSign, Hamburger, Motorbike, Phone, X } from "lucide-react"
 import { useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Contact } from "../../../../models/types/Contact"
@@ -10,6 +10,7 @@ import { AppToast } from "../../../../ui/toast/Toast"
 import { ContactSearchInput } from "./components/contact-search-input/ContactSearchInput"
 import { ProductSearchInput } from "./components/product-search-input/ProductSearchInput"
 import { OrderProduct } from "./components/product/OrderProduct"
+import { OptionSelector } from "../../../../ui/OptionSelector"
 
 type OrderModalProps = {
 	open: boolean
@@ -33,6 +34,9 @@ export function OrderModal({
 }: OrderModalProps) {
 	const [products, setProducts] = useState<OrderProductTpe[]>([])
 	const [contact, setContact] = useState<Contact>()
+	const [paymentType, setPaymentType] = useState<Order['paymentType']>('money')
+	const [deliveryType, setDeliveryType] = useState<Order['deliveryType']>('delivery')
+	const [address, setAddress] = useState<Order['address']>('')
 
 	const mode = selectedOrderId ? "edit" : "create"
 
@@ -43,6 +47,9 @@ export function OrderModal({
 				method: 'POST',
 				data: {
 					contactId: contact?.id,
+					paymentType,
+					deliveryType,
+					address: deliveryType === 'delivery' ? address : null,
 					products: products.map(product => ({
 						id: product.id,
 						quantity: product.quantity,
@@ -65,6 +72,9 @@ export function OrderModal({
 				method: 'PUT',
 				data: {
 					contactId: contact?.id,
+					paymentType,
+					deliveryType,
+					address: deliveryType === 'delivery' ? address : null,
 					products: products.map(product => ({
 						id: product.id,
 						quantity: product.quantity,
@@ -95,6 +105,9 @@ export function OrderModal({
 				method: 'GET'
 			})
 			setContact(order.contact)
+			setPaymentType(order.paymentType ?? 'money')
+			setDeliveryType(order.deliveryType ?? 'delivery')
+			setAddress(order.address ?? '')
 			const paginatedProducts = await AxiosHttpClient.request<PaginatedResponse<Product[]>>({
 				url: `/products`,
 				method: 'GET',
@@ -181,11 +194,15 @@ export function OrderModal({
 		if (!open) {
 			setContact(undefined)
 			setProducts([])
+			setPaymentType('money')
+			setDeliveryType('delivery')
+			setAddress('')
 		}
 	}, [open])
 
 	const total = products.reduce((acc, product) => acc + (product.price * product.quantity), 0)
 	const quantity = products.reduce((acc, product) => acc + product.quantity, 0)
+
 	if (!open) {
 		return null
 	}
@@ -227,36 +244,98 @@ export function OrderModal({
 						<ContactSearchInput value={contact} onChange={(contact) => setContact(contact)} />
 					</section>
 					<section className="mt-8">
+						<div className="flex items-center gap-3 mb-4">
+							<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+								<CircleDollarSign size={18} />
+							</div>
+							<div>
+								<h3 className="text-lg font-medium text-white">Pagamento</h3>
+								<p className="text-sm text-zinc-500">Escolha a forma de pagamento</p>
+							</div>
+						</div>
+						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
+							<div>
+								<p className="text-sm text-zinc-400 mb-3">Forma de pagamento</p>
+								<OptionSelector
+									value={paymentType}
+									options={[
+										{ label: 'Dinheiro', value: 'money' },
+										{ label: 'Cartão', value: 'card' },
+									]}
+									onChange={setPaymentType}
+								/>
+							</div>
+						</div>
+					</section>
+					<section className="mt-8">
+						<div className="flex items-center gap-3 mb-4">
+							<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+								<Motorbike size={18} />
+							</div>
+							<div>
+								<h3 className="text-lg font-medium text-white">Entrega ou retirada</h3>
+								<p className="text-sm text-zinc-500">Escolha a forma de recebimento</p>
+							</div>
+						</div>
+						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
+							<div>
+								<p className="text-sm text-zinc-400 mb-3">Forma de recebimento</p>
+								<OptionSelector<'delivery' | 'takeout'>
+									value={deliveryType}
+									options={[
+										{ label: 'Entrega', value: 'delivery' },
+										{ label: 'Retirada', value: 'takeout' },
+									]}
+									onChange={setDeliveryType}
+								/>
+							</div>
+						</div>
+						{deliveryType === 'delivery' && (
+							<div className="mt-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
+								<div>
+									<label className="block text-sm text-zinc-400 mb-3">Endereço</label>
+									<textarea
+										value={address ?? ''}
+									onChange={(event) => setAddress(event.target.value)}
+									rows={3}
+									placeholder="Rua, número, bairro, complemento"
+									className="w-full rounded-xl border border-[#23252b] bg-[#111214] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none resize-none"
+								/>
+							</div>
+						</div>
+						)}
+					</section>
+					<section className="mt-8">
 						<div className="flex items-center justify-between mb-5">
 							<div className="flex items-center gap-3">
 								<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
-									<Package size={18} />
+									<Hamburger size={18} />
 								</div>
 								<div>
-									<h3 className="text-lg font-medium text-white">
-										Produtos
-									</h3>
-									<p className="text-sm text-zinc-500">
-										Lanches, bebidas e adicionais
-									</p>
+									<h3 className="text-lg font-medium text-white">Produtos</h3>
+									<p className="text-sm text-zinc-500">Lanches, bebidas e adicionais</p>
 								</div>
 							</div>
 						</div>
 						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 mb-5">
 							<ProductSearchInput onSelect={addProduct} />
 						</div>
-						<div className="space-y-5">
-							{products.map((product, index) => (
-								/* Remove Math.random latter */
-								<OrderProduct
-									key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
-									product={product}
-									removeProduct={() => removeProduct(index)}
-									changeQuantity={(quantity) => changeQuantity(index, quantity)}
-									toggleIngredient={(ingredientId) => toggleIngredient(index, ingredientId)}
-								/>
-							))}
-						</div>
+						{products.length ? (
+								products.map((product, index) => (
+									/* Remove Math.random latter */
+									<OrderProduct
+										key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
+										product={product}
+										removeProduct={() => removeProduct(index)}
+										changeQuantity={(quantity) => changeQuantity(index, quantity)}
+										toggleIngredient={(ingredientId) => toggleIngredient(index, ingredientId)}
+									/>
+								))
+							) : (
+								<div className="rounded-3xl border border-dashed border-[#23252b] bg-[#14161b] p-8 text-center text-sm text-zinc-500">
+									Nenhum produto adicionado. Use a busca acima para adicionar itens ao pedido.
+								</div>
+							)}
 					</section>
 					<section className="mt-8">
 						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-6 flex items-center justify-between">

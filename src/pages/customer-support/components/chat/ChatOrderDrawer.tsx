@@ -1,4 +1,4 @@
-import { Package, Phone, X } from "lucide-react"
+import { CircleDollarSign, Motorbike, Package, Phone, X } from "lucide-react"
 import { useContext, useEffect, useState } from "react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Ingredient } from "../../../../models/types/Ingredient"
@@ -7,6 +7,8 @@ import { AppToast } from "../../../../ui/toast/Toast"
 import { ProductSearchInput } from "../../../orders/components/order-modal/components/product-search-input/ProductSearchInput"
 import { OrderProduct } from "../../../orders/components/order-modal/components/product/OrderProduct"
 import { ConversationContext } from "../../context/conversation/ConversationContext"
+import { Order } from "../../../../models/types/Orders"
+import { OptionSelector } from "../../../../ui/OptionSelector"
 
 type ChatOrderDrawerProps = {
 	open: boolean
@@ -22,6 +24,9 @@ type OrderProductType = Omit<Product, 'ingredients'> & {
 
 export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 	const [products, setProducts] = useState<OrderProductType[]>([])
+	const [paymentType, setPaymentType] = useState<Order['paymentType']>('money')
+	const [deliveryType, setDeliveryType] = useState<Order['deliveryType']>('delivery')
+	const [address, setAddress] = useState<Order['address']>('')
 	const { states: { selectedConversation } } = useContext(ConversationContext)
 	const contact = selectedConversation!.contact
 
@@ -37,6 +42,9 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 						quantity: product.quantity,
 						ingredients: product.ingredients.filter((ingredient) => !ingredient.removed).map((ingredient) => ingredient.id),
 					})),
+					paymentType,
+					deliveryType,
+					address: deliveryType === 'delivery' ? address : null,
 				},
 			})
 			AppToast.success({ title: 'Sucesso', description: 'Pedido criado' })
@@ -130,6 +138,68 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 								<p className="text-xs text-emerald-300 mt-1">{contact.phoneNumber}</p>
 							</div>
 						</div>
+					</section>
+					<section className="mt-8">
+						<div className="flex items-center gap-3 mb-4">
+							<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+								<CircleDollarSign size={18} />
+							</div>
+							<div>
+								<h3 className="text-lg font-medium text-white">Pagamento</h3>
+								<p className="text-sm text-zinc-500">Escolha a forma de pagamento</p>
+							</div>
+						</div>
+						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
+							<div>
+								<p className="text-sm text-zinc-400 mb-3">Forma de pagamento</p>
+								<OptionSelector
+									value={paymentType}
+									options={[
+										{ label: 'Dinheiro', value: 'money' },
+										{ label: 'Cartão', value: 'card' },
+									]}
+									onChange={setPaymentType}
+								/>
+							</div>
+						</div>
+					</section>
+					<section className="mt-8">
+						<div className="flex items-center gap-3 mb-4">
+							<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+								<Motorbike size={18} />
+							</div>
+							<div>
+								<h3 className="text-lg font-medium text-white">Entrega ou retirada</h3>
+								<p className="text-sm text-zinc-500">Escolha a forma de recebimento</p>
+							</div>
+						</div>
+						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
+							<div>
+								<p className="text-sm text-zinc-400 mb-3">Forma de recebimento</p>
+								<OptionSelector<'delivery' | 'takeout'>
+									value={deliveryType}
+									options={[
+										{ label: 'Entrega', value: 'delivery' },
+										{ label: 'Retirada', value: 'takeout' },
+									]}
+									onChange={setDeliveryType}
+								/>
+							</div>
+						</div>
+						{deliveryType === 'delivery' && (
+							<div className="mt-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
+								<div>
+									<label className="block text-sm text-zinc-400 mb-3">Endereço</label>
+									<textarea
+										value={address ?? ''}
+									onChange={(event) => setAddress(event.target.value)}
+									rows={3}
+									placeholder="Rua, número, bairro, complemento"
+									className="w-full rounded-xl border border-[#23252b] bg-[#111214] px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-zinc-500 focus:outline-none resize-none"
+								/>
+							</div>
+						</div>
+						)}
 					</section>
 					<section className="mt-8">
 						<div className="flex items-center justify-between mb-5">

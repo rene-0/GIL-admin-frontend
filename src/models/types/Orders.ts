@@ -8,6 +8,9 @@ export type Order = {
   admin?: Admin
   user?: unknown
   contact?: Contact
+  paymentType: "money" | "card"
+  deliveryType: 'delivery' | 'takeout'
+  address: string | null
   orderProducts: OrderProduct[]
   total: number
   createdAt: string

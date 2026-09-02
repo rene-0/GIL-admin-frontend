@@ -92,6 +92,19 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 					<h4 className="font-medium">Cliente do estabelecimento</h4>
 				</div>
 			)}
+			<div className="border border-[#23252b] bg-[#181a1f] rounded-2xl p-5 mb-6">
+				<h4 className="font-medium mb-4">Pagamento e entrega</h4>
+				<div className="space-y-3 text-sm">
+					<div>
+						<p className="text-zinc-500">Forma de pagamento</p>
+						<p>{selectedOrder?.paymentType === 'money' ? 'Dinheiro' : selectedOrder?.paymentType === 'card' ? 'Cartão' : 'Não informado'}</p>
+					</div>
+					<div>
+						<p className="text-zinc-500">Endereço</p>
+						<p className="break-words">{selectedOrder?.address || 'Não informado'}</p>
+					</div>
+				</div>
+			</div>
 			<div className="border border-[#23252b] bg-[#181a1f] rounded-2xl p-5 flex-1">
 				<div className="flex items-center justify-between mb-5">
 					<h4 className="font-medium">Produtos</h4>
