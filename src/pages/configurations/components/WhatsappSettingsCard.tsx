@@ -7,13 +7,9 @@ type WhatsappSettingsCardProps = {
 	onChangeWhatsappKey: (whatsappKey: string) => void
 	whatsappPhoneId: string
 	onChangeWhatsappPhoneId: (whatsappPhoneId: string) => void
-	whatsappAccountId: string
-	onChangeWhatsappAccountId: (whatsappAccountId: string) => void
 }
 
 export function WhatsappSettingsCard({
-	whatsappAccountId,
-	onChangeWhatsappAccountId,
 	whatsappKey,
 	onChangeWhatsappKey,
 	whatsappPhoneId,
@@ -32,7 +28,6 @@ export function WhatsappSettingsCard({
 			</div>
 			<div className="space-y-5">
 				<Field onChange={(event) => onChangeWhatsappPhoneId(event.target.value)} value={whatsappPhoneId} label="Phone ID" placeholder="123456789..." />
-				<Field onChange={(event) => onChangeWhatsappAccountId(event.target.value)} value={whatsappAccountId} label="Account ID" placeholder="987654321..." />
 				<PasswordField onChange={(event) => onChangeWhatsappKey(event.target.value)} value={whatsappKey} label="Access Token" />
 			</div>
 		</div>

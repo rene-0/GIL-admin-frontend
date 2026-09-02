@@ -14,7 +14,6 @@ const defaultConfigurationValue: Configuration['configuration'] = {
 	restaurantName: '',
 	whatsappKey: '',
 	whatsappPhoneId: '',
-	whatsappAccountId: ''
 }
 
 export function ConfigurationsPage() {
@@ -80,8 +79,6 @@ export function ConfigurationsPage() {
 						onChangeRestaurantName={(value) => changeConfigurations('restaurantName', value)}
 					/>
 					<WhatsappSettingsCard
-						whatsappAccountId={configs.whatsappAccountId}
-						onChangeWhatsappAccountId={(value) => changeConfigurations('whatsappAccountId', value)}
 						whatsappKey={configs.whatsappKey}
 						onChangeWhatsappKey={(value) => changeConfigurations('whatsappKey', value)}
 						whatsappPhoneId={configs.whatsappPhoneId}
