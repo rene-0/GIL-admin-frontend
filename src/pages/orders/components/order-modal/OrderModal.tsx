@@ -11,6 +11,7 @@ import { ContactSearchInput } from "./components/contact-search-input/ContactSea
 import { ProductSearchInput } from "./components/product-search-input/ProductSearchInput"
 import { OrderProduct } from "./components/product/OrderProduct"
 import { OptionSelector } from "../../../../ui/OptionSelector"
+import { Configuration } from "../../../../models/types/Configuration"
 
 type OrderModalProps = {
 	open: boolean
@@ -37,6 +38,7 @@ export function OrderModal({
 	const [paymentType, setPaymentType] = useState<Order['paymentType']>('money')
 	const [deliveryType, setDeliveryType] = useState<Order['deliveryType']>('delivery')
 	const [address, setAddress] = useState<Order['address']>('')
+	const [deliveryFee, setDeliveryFee] = useState<number>(0)
 
 	const mode = selectedOrderId ? "edit" : "create"
 
@@ -142,6 +144,20 @@ export function OrderModal({
 		}
 	}
 
+	const loadDeliveryFee = async () => {
+		try {
+			const config = await AxiosHttpClient.request<Configuration>({
+				method: 'GET',
+				url: '/configurations'
+			})
+			setDeliveryFee(config.configuration.deliveryFee)
+		}
+		catch (error) {
+			console.log('Error', error)
+			AppToast.error({ title: 'Erro', description: 'Falha ao carregar taxa de entrega' })
+		}
+	}
+
 	const addProduct = (product: Product) => {
 		setProducts(oldProducts => [
 			...oldProducts,
@@ -191,17 +207,25 @@ export function OrderModal({
 	}, [open, selectedOrderId])
 
 	useEffect(() => {
+		if (open) {
+			loadDeliveryFee()
+		}
 		if (!open) {
 			setContact(undefined)
 			setProducts([])
 			setPaymentType('money')
 			setDeliveryType('delivery')
 			setAddress('')
+			setDeliveryFee(0)
 		}
 	}, [open])
 
 	const total = products.reduce((acc, product) => acc + (product.price * product.quantity), 0)
 	const quantity = products.reduce((acc, product) => acc + product.quantity, 0)
+	const deliveryFeeValue = deliveryType === 'delivery' ? deliveryFee : 0
+
+	const formatedTotal = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+	const formatedDeliveryFee = deliveryFeeValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 	if (!open) {
 		return null
@@ -341,7 +365,12 @@ export function OrderModal({
 						<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-6 flex items-center justify-between">
 							<div>
 								<p className="text-sm text-zinc-500">Total do pedido</p>
-								<h3 className="text-4xl font-semibold text-white mt-1">{total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</h3>
+								<div className="flex items-center justify-center gap-2 mt-1">
+									<h3 className="text-4xl font-semibold text-white">{formatedTotal}</h3>
+									{deliveryType === 'delivery' && (
+										<p className="text-lg font-medium text-white"> + {formatedDeliveryFee}</p>
+									)}
+								</div>
 							</div>
 							<div className="px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm">
 								{quantity} produtos

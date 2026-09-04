@@ -11,6 +11,7 @@ export type Order = {
   paymentType: "money" | "card"
   deliveryType: 'delivery' | 'takeout'
   address: string | null
+  deliveryFee: number | null
   orderProducts: OrderProduct[]
   total: number
   createdAt: string
