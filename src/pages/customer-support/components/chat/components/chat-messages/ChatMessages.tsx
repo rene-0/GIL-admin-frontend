@@ -92,6 +92,9 @@ export function ChatMessages() {
 	}
 
 	const addMessage = useCallback((message: Message) => {
+		if (selectedConversation?.id !== message.conversationId) {
+			return
+		}
 		const shouldScroll = isNearBottom()
 		setMessages((oldMessages) => [...oldMessages, message])
 		requestAnimationFrame(() => {

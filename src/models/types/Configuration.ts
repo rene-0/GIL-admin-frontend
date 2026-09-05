@@ -7,7 +7,6 @@ export type Configuration = {
     geminiApiKey: string
     restaurantName: string
     whatsappPhoneId: string
-    whatsappAccountId: string
   }
   updatedAt: string
 }

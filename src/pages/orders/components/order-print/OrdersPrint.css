@@ -1,0 +1,96 @@
+.order-print {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .order-print,
+  .order-print * {
+    visibility: visible;
+  }
+
+  .order-print {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 80mm;
+    box-sizing: border-box;
+
+    padding: 4mm;
+
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.4;
+
+    color: #000;
+    background: #fff;
+  }
+
+  .separator {
+    border-top: 1px dashed #000;
+    margin: 10px 0;
+  }
+
+  .order-print-header span {
+    display: block;
+    font-size: 10px;
+  }
+
+  .order-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .order-info strong {
+    text-align: center;
+    margin-bottom: 4px;
+  }
+
+  .ingredients,
+  .removed-ingredients,
+  .added-ingredients {
+    display: flex;
+    flex-direction: column;
+
+    padding-left: 12px;
+
+    font-size: 11px;
+  }
+
+  .removed-ingredients {
+    margin-top: 4px;
+  }
+
+  .removed-ingredients strong {
+    font-size: 10px;
+  }
+
+  .added-ingredients {
+    margin-top: 4px;
+  }
+
+  .added-ingredients strong {
+    font-size: 10px;
+  }
+
+  .order-print-footer {
+    text-align: center;
+    font-size: 10px;
+  }
+}

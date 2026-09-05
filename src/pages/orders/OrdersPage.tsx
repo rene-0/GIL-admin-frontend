@@ -9,6 +9,7 @@ import { OrdersHeader } from "./components/OrdersHeader"
 import { OrdersPagination } from "./components/OrdersPagination"
 import { OrdersSummary } from "./components/OrdersSummary"
 import { OrdersTable } from "./components/OrdersTable"
+import { OrderPrint } from "./components/order-print/OrderPrint"
 
 type PaginatedOrders = {
 	data: Order[]
@@ -118,6 +119,7 @@ export function OrdersPage() {
 				/>
 			</section>
 			<OrdersDetail onOpenOrderModal={openOrderModal} selectedOrder={selectedOrder} />
+			<OrderPrint selectedOrder={selectedOrder} />
 			<OrderModal
 				selectedOrderId={selectedOrder?.id}
 				open={isOrderModalOpen}
