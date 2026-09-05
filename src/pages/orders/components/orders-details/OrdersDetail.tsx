@@ -53,6 +53,10 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 		}
 	}
 
+	const printOrder = () => {
+		window.print()
+	}
+
 	return (
 		<aside data-active={!!selectedOrder?.id} className="w-105 p-6 bg-[#0f1013] data-[active=true]:flex flex-col hidden">
 			<div className="flex items-start justify-between mb-6">
@@ -127,6 +131,7 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 			</div>
 			<div className="grid grid-cols-3 gap-3 mt-6">
 				<button onClick={onOpenOrderModal} className="cursor-pointer h-11 rounded-xl bg-white text-black text-sm font-medium">Editar</button>
+				<button onClick={printOrder} className="cursor-pointer h-11 rounded-xl bg-white text-black text-sm font-medium">Imprimir</button>
 			</div>
 		</aside>
 	)
