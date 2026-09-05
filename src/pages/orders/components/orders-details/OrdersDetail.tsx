@@ -53,6 +53,10 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 		}
 	}
 
+	const printOrder = () => {
+		window.print()
+	}
+
 	return (
 		<aside data-active={!!selectedOrder?.id} className="w-105 p-6 bg-[#0f1013] data-[active=true]:flex flex-col hidden">
 			<div className="flex items-start justify-between mb-6">
@@ -92,6 +96,19 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 					<h4 className="font-medium">Cliente do estabelecimento</h4>
 				</div>
 			)}
+			<div className="border border-[#23252b] bg-[#181a1f] rounded-2xl p-5 mb-6">
+				<h4 className="font-medium mb-4">Pagamento e entrega</h4>
+				<div className="space-y-3 text-sm">
+					<div>
+						<p className="text-zinc-500">Forma de pagamento</p>
+						<p>{selectedOrder?.paymentType === 'money' ? 'Dinheiro' : selectedOrder?.paymentType === 'card' ? 'Cartão' : 'Não informado'}</p>
+					</div>
+					<div>
+						<p className="text-zinc-500">Endereço</p>
+						<p className="break-words">{selectedOrder?.address || 'Não informado'}</p>
+					</div>
+				</div>
+			</div>
 			<div className="border border-[#23252b] bg-[#181a1f] rounded-2xl p-5 flex-1">
 				<div className="flex items-center justify-between mb-5">
 					<h4 className="font-medium">Produtos</h4>
@@ -114,6 +131,7 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 			</div>
 			<div className="grid grid-cols-3 gap-3 mt-6">
 				<button onClick={onOpenOrderModal} className="cursor-pointer h-11 rounded-xl bg-white text-black text-sm font-medium">Editar</button>
+				<button onClick={printOrder} className="cursor-pointer h-11 rounded-xl bg-white text-black text-sm font-medium">Imprimir</button>
 			</div>
 		</aside>
 	)
