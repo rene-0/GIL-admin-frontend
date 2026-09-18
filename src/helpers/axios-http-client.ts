@@ -1,6 +1,6 @@
-import axios, { AxiosError, AxiosRequestConfig } from "axios"
+import axios, { AxiosError, AxiosRequestConfig } from 'axios'
 
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL + "/api" || ""
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL + '/api' || ''
 
 let onTokenRefresh: ((token: string) => void) | null = null
 let onLogout: (() => void) | null = null
@@ -8,13 +8,13 @@ let onLogout: (() => void) | null = null
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    "Content-Type": "application/json",
+    'Content-Type': 'application/json',
   },
 })
 
 axiosInstance.interceptors.request.use(
   (config) => {
-    const accessToken = localStorage.getItem("accessToken")
+    const accessToken = localStorage.getItem('accessToken')
     if (accessToken) {
       config.headers.Authorization = `Bearer ${accessToken}`
     }
@@ -34,19 +34,19 @@ axiosInstance.interceptors.response.use(
       originalRequest._retry = true
 
       try {
-        if (window.location.href.endsWith("/login")) {
+        if (window.location.href.endsWith('/login')) {
           return Promise.reject(error)
         }
         // Attempt to refresh the token
-        const refreshToken = localStorage.getItem("refreshToken")
+        const refreshToken = localStorage.getItem('refreshToken')
         if (!refreshToken) {
-          throw new Error("No refresh token available")
+          throw new Error('No refresh token available')
         }
 
         const refreshResponse = await axios.post(`${API_BASE_URL}/refresh-token`, { refreshToken })
 
         const { accessToken } = refreshResponse.data
-        localStorage.setItem("accessToken", accessToken)
+        localStorage.setItem('accessToken', accessToken)
 
         // Call the callback to update context
         if (onTokenRefresh) {
@@ -60,8 +60,8 @@ axiosInstance.interceptors.response.use(
         return axiosInstance(originalRequest)
       } catch (refreshError) {
         // If refresh fails, clear tokens and redirect to login
-        localStorage.removeItem("accessToken")
-        localStorage.removeItem("refreshToken")
+        localStorage.removeItem('accessToken')
+        localStorage.removeItem('refreshToken')
 
         // Call the logout callback to update context
         if (onLogout) {
@@ -73,9 +73,9 @@ axiosInstance.interceptors.response.use(
     }
 
     // const errorMessage = error.response?.data?.message || error.message || "An unexpected error occurred"
-    const errorMessage = error.message || "An unexpected error occurred"
+    const errorMessage = error.message || 'An unexpected error occurred'
 
-    console.log("HTTP Error:", {
+    console.log('HTTP Error:', {
       status: error.response?.status,
       message: errorMessage,
       url: error.config?.url,
