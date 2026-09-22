@@ -79,7 +79,7 @@ export function OrdersPage() {
 
 	const addOrder = useCallback((newOrder: Order) => {
 		setOrders((oldOrders) => {
-			if (currentPage !== 1) {
+			if (currentPage !== 1 || oldOrders.length < limit) {
 				return oldOrders
 			}
 			oldOrders = oldOrders.slice(0, oldOrders.length - 1)
