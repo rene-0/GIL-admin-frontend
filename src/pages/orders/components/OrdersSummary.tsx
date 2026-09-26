@@ -1,6 +1,6 @@
 export function OrdersSummary() {
 	return (
-		<div className="grid grid-cols-4 gap-4 mb-8">
+		<div className="grid grid-cols-2 gap-4 mb-8 empty:hidden lg:grid-cols-4">
 			{/* <div className="bg-[#181a1f] border border-[#23252b] rounded-2xl p-5">
 				<p className="text-sm text-zinc-500">Total Orders</p>
 				<div className="flex items-end justify-between mt-4">

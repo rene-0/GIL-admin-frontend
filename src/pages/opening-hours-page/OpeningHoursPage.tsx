@@ -112,20 +112,20 @@ export function OpeningHoursPage() {
 	}, [])
 
 	return (
-		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex p-5">
+		<main className="min-w-0 flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex p-3 sm:p-5">
 			<div className="flex flex-col gap-6 w-full">
-				<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-8">
+				<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-4 sm:p-8">
 					<div className="flex items-center gap-4">
-						<div className="w-14 h-14 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
+						<div className="shrink-0 w-10 h-10 sm:w-14 sm:h-14 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
 							<Clock3 size={26} className="text-white" />
 						</div>
 						<div>
-							<h1 className="text-3xl font-semibold text-white">Horário de Funcionamento</h1>
+							<h1 className="text-xl sm:text-3xl font-semibold text-white">Horário de Funcionamento</h1>
 							<p className="text-zinc-500 mt-2">Configure quando sua lanchonete aceita pedidos automaticamente.</p>
 						</div>
 					</div>
 				</div>
-				<div className="grid grid-cols-1 xl:grid-cols-[350px_1fr] gap-6">
+				<div className="grid grid-cols-1 min-[1440px]:grid-cols-[300px_minmax(0,1fr)] gap-6">
 					<StoreStatusCard value={storeStatus} />
 					<ExceptionCards
 						exceptions={openingHourExceptions}

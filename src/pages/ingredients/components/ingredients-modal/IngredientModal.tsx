@@ -59,26 +59,26 @@ export function IngredientModal({ isOpen, onClose, onSave, ingredient, mode }: I
 	}
 
 	return (
-		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-6">
-			<div className="w-full max-w-2xl rounded-3xl border border-[#23252b] bg-[#111214] shadow-2xl overflow-hidden">
-				<div className="flex items-center justify-between px-8 py-6 border-b border-[#23252b]">
+		<div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-3 sm:p-6">
+			<div className="flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)] w-full max-w-2xl rounded-3xl border border-[#23252b] bg-[#111214] shadow-2xl overflow-hidden">
+				<div className="flex shrink-0 items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6 border-b border-[#23252b]">
 					<div>
-						<h2 className="text-2xl font-semibold text-white">
+						<h2 className="text-xl sm:text-2xl font-semibold text-white">
 							{mode === 'add' ? 'Adicionar Ingrediente' : 'Editar Ingrediente'}
 						</h2>
 						<p className="text-sm text-zinc-500 mt-1">Preencha os dados.</p>
 					</div>
 					<Button
 						onClick={onClose}
-						className="w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
+						className="shrink-0 w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
 					>
 						<X size={18} />
 					</Button>
 				</div>
-				<form onSubmit={handleSubmit} className="p-8 max-h-[75vh] overflow-y-auto space-y-8">
+				<form onSubmit={handleSubmit} className="min-h-0 overflow-y-auto p-4 sm:p-8 space-y-8">
 					<section>
 						<div className="flex items-center gap-3 mb-4">
-							<div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+							<div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
 								<Beef size={18} />
 							</div>
 							<div>
@@ -92,7 +92,7 @@ export function IngredientModal({ isOpen, onClose, onSave, ingredient, mode }: I
 								value={formData.name}
 								onChange={(e) => setFormData({ ...formData, name: e.target.value })}
 								placeholder="Insira o nome do ingrediente"
-								className="flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
+								className="min-w-0 w-full flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
 							/>
 							{isLoading && (
 								<Loader2
@@ -102,7 +102,7 @@ export function IngredientModal({ isOpen, onClose, onSave, ingredient, mode }: I
 							)}
 						</div>
 					</section>
-					<div className="flex justify-end gap-3">
+					<div className="flex shrink-0 flex-wrap justify-end gap-3">
 						<Button
 							type="button"
 							onClick={onClose}

@@ -9,7 +9,7 @@ type OrdersPaginationProps = {
 
 export function OrdersPagination({ currentPage, totalPages, handleNextPage, handlePreviousPage }: OrdersPaginationProps) {
 	return (
-		<div className="flex items-center justify-between mt-auto mb-0">
+		<div className="flex flex-wrap items-center justify-between gap-3 mt-auto pt-6 mb-0">
 			<div className="text-sm text-zinc-400">
 				Página {currentPage} de {totalPages}
 			</div>

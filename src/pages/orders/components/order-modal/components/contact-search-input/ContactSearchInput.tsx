@@ -42,7 +42,7 @@ export function ContactSearchInput({ value, onChange }: ContactSearchInputProps)
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
 							placeholder="Digite nome ou telefone..."
-							className="flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
+							className="min-w-0 w-full flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
 						/>
 						{loading && (
 							<Loader2
@@ -54,7 +54,7 @@ export function ContactSearchInput({ value, onChange }: ContactSearchInputProps)
 				</div>
 			)}
 			{!!contacts.length && !value && search && (
-				<div className="absolute z-20 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] overflow-hidden shadow-2xl">
+				<div className="absolute z-20 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] max-h-[45dvh] overflow-y-auto shadow-2xl">
 					{contacts.map((contact) => (
 						<button
 							key={contact.id}
@@ -64,9 +64,9 @@ export function ContactSearchInput({ value, onChange }: ContactSearchInputProps)
 							}}
 							className="cursor-pointer w-full px-5 py-4 border-b border-[#23252b] last:border-none hover:bg-[#20232a] transition text-left"
 						>
-							<div className="flex items-center justify-between">
+							<div className="flex flex-wrap items-center justify-between gap-2">
 								<div>
-									<p className="text-sm font-medium text-white">{contact.name}</p>
+									<p className="break-words text-sm font-medium text-white">{contact.name}</p>
 									<p className="text-xs text-zinc-500 mt-1">{contact.phoneNumber}</p>
 								</div>
 								<div className="text-xs text-zinc-500">Selecionar</div>
@@ -76,9 +76,9 @@ export function ContactSearchInput({ value, onChange }: ContactSearchInputProps)
 				</div>
 			)}
 			{value && (
-				<div className="mt-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 flex items-center justify-between">
+				<div className="mt-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 p-4 flex flex-wrap items-center justify-between gap-2">
 					<div>
-						<p className="text-sm font-medium text-white">{value.name}</p>
+						<p className="break-words text-sm font-medium text-white">{value.name}</p>
 						<p className="text-xs text-emerald-300 mt-1">{value.phoneNumber}</p>
 					</div>
 					<button onClick={() => onChange(undefined)} className="text-zinc-400 hover:text-white cursor-pointer">

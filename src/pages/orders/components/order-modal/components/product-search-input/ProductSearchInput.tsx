@@ -19,7 +19,7 @@ export function ProductSearchInput({ onSelect }: ProductSearchInputProps) {
 				setLoading(true)
 				const products = await AxiosHttpClient.request<PaginatedResponse<Product[]>>({
 					url: '/products',
-					params: { ...(search ? { name: search } : {}) }
+					params: { active: true, ...(search ? { name: search } : {}) }
 				})
 				setProducts(products.data)
 				setLoading(false)
@@ -40,7 +40,7 @@ export function ProductSearchInput({ onSelect }: ProductSearchInputProps) {
 					value={search}
 					onChange={(e) => setSearch(e.target.value)}
 					placeholder="Buscar produto..."
-					className="flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
+					className="min-w-0 w-full flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
 				/>
 				{loading && (
 					<Loader2
@@ -50,7 +50,7 @@ export function ProductSearchInput({ onSelect }: ProductSearchInputProps) {
 				)}
 			</div>
 			{!!products.length && search && (
-				<div className="absolute z-30 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] overflow-hidden shadow-2xl max-h-[350px] overflow-y-auto">
+				<div className="absolute z-30 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] overflow-hidden shadow-2xl max-h-[min(350px,45dvh)] overflow-y-auto">
 					{products.map((product) => (
 						<button
 							key={product.id}
@@ -60,20 +60,20 @@ export function ProductSearchInput({ onSelect }: ProductSearchInputProps) {
 							}}
 							className="cursor-pointer w-full px-4 py-4 border-b border-[#23252b] last:border-none hover:bg-[#20232a] transition text-left"
 						>
-							<div className="flex items-center justify-between gap-4">
-								<div className="flex items-center gap-3">
-									<div className="w-10 h-10 rounded-xl bg-[#111214] border border-[#2b2f38] flex items-center justify-center text-zinc-400">
+							<div className="flex flex-wrap items-center justify-between gap-4">
+								<div className="flex min-w-0 items-center gap-3">
+									<div className="shrink-0 w-10 h-10 rounded-xl bg-[#111214] border border-[#2b2f38] flex items-center justify-center text-zinc-400">
 										<Package size={16} />
 									</div>
 									<div>
-										<p className="text-sm font-medium text-white">{product.name}</p>
+										<p className="break-words text-sm font-medium text-white">{product.name}</p>
 										{!!product.ingredients?.length && (
 											<p className="text-xs text-zinc-500 mt-1">{product.ingredients.map((i) => i.name).join(", ")}</p>
 										)}
 									</div>
 								</div>
-								<div className="text-right">
-									<p className="text-sm font-medium text-white">{product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+								<div className="shrink-0 text-right">
+									<p className="break-words text-sm font-medium text-white">{product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
 									<p className="text-xs text-zinc-500 mt-1">Adicionar</p>
 								</div>
 							</div>

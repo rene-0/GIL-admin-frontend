@@ -7,139 +7,90 @@ import { SenderWrapper } from './components/SenderWrapper'
 import { ChatMessage } from './components/chat-message/ChatMessage'
 
 const messageLimit = 10
+
 export function ChatMessages() {
+  const { states: { selectedConversation } } = useContext(ConversationContext)
+  const conversationId = selectedConversation?.id
   const [messages, setMessages] = useState<Message[]>([])
-  const [isLoadingMessages, setIsLoadingMessages] = useState(false)
-  const [hasMoreMessages, setHasMoreMessages] = useState(true)
-  const [messageOffset, setMessageOffset] = useState(0)
-
+  const [isLoading, setIsLoading] = useState(false)
   const scrollContainerRef = useRef<HTMLDivElement>(null)
-  const topRef = useRef<HTMLDivElement>(null)
+  const loadingRef = useRef(false)
+  const hasMoreRef = useRef(true)
+  const offsetRef = useRef(0)
 
-  const {
-    states: { selectedConversation },
-  } = useContext(ConversationContext)
-
-  const scrollToBottom = () => {
+  const loadMoreMessages = useCallback(async () => {
     const container = scrollContainerRef.current
+    if (!conversationId || !container || loadingRef.current || !hasMoreRef.current) return
 
-    if (!container) {
-      return
-    }
+    loadingRef.current = true
+    setIsLoading(true)
+    const offset = offsetRef.current
+    const oldHeight = container.scrollHeight
+    const oldTop = container.scrollTop
 
-    container.scrollTop = container.scrollHeight
-  }
-
-  const isNearBottom = () => {
-    const container = scrollContainerRef.current
-
-    if (!container) {
-      return false
-    }
-
-    const threshold = container.scrollHeight * 0.2 // 20% of the total scroll height
-    return container.scrollHeight - container.scrollTop - container.clientHeight < threshold
-  }
-
-  const loadMessages = async (conversationId: string, offset: number = 0) => {
     try {
-      if (isLoadingMessages) {
-        return
-      }
-
-      const container = scrollContainerRef.current
-
-      if (!container) {
-        return
-      }
-
-      setIsLoadingMessages(true)
-
-      const oldHeight = container.scrollHeight
-
-      const messages = await AxiosHttpClient.request<Message[]>({
+      const olderMessages = await AxiosHttpClient.request<Message[]>({
         method: 'GET',
-        url: `/messages`,
+        url: '/messages',
         params: { conversationId, offset, limit: messageLimit },
       })
 
-      if (offset === 0) {
-        setMessages(messages)
-        setMessageOffset(messageLimit)
-        requestAnimationFrame(scrollToBottom)
-      } else {
-        setMessages((prev) => [...messages, ...prev])
-        setMessageOffset((prev) => prev + messageLimit)
-        requestAnimationFrame(() => {
-          const newHeight = container.scrollHeight
-          container.scrollTop += newHeight - oldHeight
-          setIsLoadingMessages(false)
-        })
-      }
+      offsetRef.current += olderMessages.length
+      hasMoreRef.current = olderMessages.length === messageLimit
+      setMessages((current) => offset === 0 ? olderMessages : [...olderMessages, ...current])
 
-      setHasMoreMessages(messages.length === messageLimit)
-    } catch (error) {
-      console.error('Failed to load messages for contact', selectedConversation, error)
-      setMessages([])
-      setHasMoreMessages(false)
-    } finally {
-      setIsLoadingMessages(false)
-    }
-  }
-
-  const loadMoreMessages = async () => {
-    if (!selectedConversation?.id || isLoadingMessages || !hasMoreMessages) {
-      return
-    }
-    loadMessages(selectedConversation?.id, messageOffset)
-  }
-
-  const addMessage = useCallback((message: Message) => {
-    if (selectedConversation?.id !== message.conversationId) {
-      return
-    }
-    const shouldScroll = isNearBottom()
-    setMessages((oldMessages) => [...oldMessages, message])
-    requestAnimationFrame(() => {
-      if (shouldScroll) {
-        scrollToBottom()
-      }
-    })
-  }, [])
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          loadMoreMessages()
+      requestAnimationFrame(() => {
+        if (offset === 0) {
+          container.scrollTop = container.scrollHeight
+        } else {
+          container.scrollTop = oldTop + container.scrollHeight - oldHeight
         }
-      },
-      {
-        root: scrollContainerRef.current,
-        threshold: 0,
-      },
-    )
-
-    if (topRef.current) {
-      observer.observe(topRef.current)
+        loadingRef.current = false
+        setIsLoading(false)
+      })
+    } catch (error) {
+      console.error('Failed to load messages', error)
+      hasMoreRef.current = false
+      loadingRef.current = false
+      setIsLoading(false)
     }
-
-    return () => observer.disconnect()
-  }, [messages])
+  }, [conversationId])
 
   useEffect(() => {
-    socket.on('new-message', addMessage)
-    return () => {
-      socket.off('new-message', addMessage)
+    void loadMoreMessages()
+  }, [loadMoreMessages])
+
+  useEffect(() => {
+    const container = scrollContainerRef.current
+    if (messages.length && !isLoading && container && container.scrollHeight <= container.clientHeight && hasMoreRef.current) {
+      void loadMoreMessages()
     }
-  }, [addMessage])
+  }, [messages, isLoading, loadMoreMessages])
+
+  useEffect(() => {
+    const addMessage = (message: Message) => {
+      if (message.conversationId !== conversationId) return
+      const container = scrollContainerRef.current
+      const nearBottom = !!container && container.scrollHeight - container.scrollTop - container.clientHeight < 80
+      setMessages((current) => current.some((item) => item.id === message.id) ? current : [...current, message])
+      if (nearBottom) requestAnimationFrame(() => { if (container) container.scrollTop = container.scrollHeight })
+    }
+    socket.on('new-message', addMessage)
+    return () => { socket.off('new-message', addMessage) }
+  }, [conversationId])
 
   return (
-    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto px-6 py-6 bg-[radial-gradient(circle_at_top,rgba(56,189,248,.08),transparent_30%)]">
-      <div className="mx-auto flex flex-col gap-5">
-        <div ref={topRef} />
+    <div
+      ref={scrollContainerRef}
+      onScroll={(event) => {
+        if (event.currentTarget.scrollTop < 80) void loadMoreMessages()
+      }}
+      className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain bg-[radial-gradient(circle_at_top,rgba(56,189,248,.08),transparent_30%)] px-3 py-4 sm:px-6 sm:py-6"
+    >
+      <div className="mx-auto flex min-w-0 flex-col gap-5">
+        {isLoading && <span className="text-center text-xs text-zinc-500">Carregando mensagens...</span>}
         {messages.map((message) => (
-          <SenderWrapper createdAt={message.createdAt} sender={message.sender} contactName={selectedConversation?.contact.name || 'Cliente'}>
+          <SenderWrapper key={message.id} createdAt={message.createdAt} sender={message.sender} contactName={selectedConversation?.contact.name || 'Cliente'}>
             <ChatMessage content={message.content} type={message.type} mediaId={message.mediaId} transcription={message.transcription} />
           </SenderWrapper>
         ))}
