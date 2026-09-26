@@ -1,89 +1,48 @@
-import { Package } from "lucide-react"
-import { useContext, useState } from "react"
-import { AxiosHttpClient } from "../../../../../../helpers/axios-http-client"
-import { ConversationContext } from "../../../../context/conversation/ConversationContext"
-
-const selectedButtonStyle = 'bg-sky-500 shadow-sky-500/20 hover:bg-sky-400 font-medium text-white shadow-lg'
-const unselectedButtonStyle = 'border border-white/5 bg-white/3 text-zinc-300 hover:bg-white/6'
+import { ArrowLeft } from 'lucide-react'
+import { useContext } from 'react'
+import { ConversationContext } from '../../../../context/conversation/ConversationContext'
+import { ChatHeadActions } from './ChatHeadActions'
 
 type ChatHeadProps = {
-	onOpenOrderDrawer: () => void
+  onOpenOrderDrawer: () => void
+  onCloseOrderDrawer: () => void
 }
 
-export function ChatHead({ onOpenOrderDrawer }: ChatHeadProps) {
-	const { states: { selectedConversation }, updateConversation } = useContext(ConversationContext)
-	const [shake, setShake] = useState(false)
-	const isAiMode = selectedConversation?.mode === 'ai'
+export function ChatHead({ onOpenOrderDrawer, onCloseOrderDrawer }: ChatHeadProps) {
+  const {
+    states: { selectedConversation },
+    deselectConversation,
+  } = useContext(ConversationContext)
+  const isAiMode = selectedConversation?.mode === 'ai'
 
-	const openOrderDrawerWrapper = () => {
-		if (isAiMode) {
-			handleError()
-			return
-		}
-		onOpenOrderDrawer()
-	}
-
-	const handleError = () => {
-		setShake(false)
-
-		requestAnimationFrame(() => {
-			setShake(true)
-		})
-
-		setTimeout(() => {
-			setShake(false)
-		}, 400)
-	}
-
-	const handleTakeControl = async () => {
-		if (!isAiMode) {
-			return
-		}
-		try {
-			await AxiosHttpClient.request({
-				url: `/conversations/${selectedConversation?.id}`,
-				method: 'PUT',
-				data: { mode: 'agent' },
-			})
-			updateConversation(selectedConversation!.id, { mode: 'agent' })
-		} catch (error) {
-			console.error('Error taking control of the conversation:', error)
-		}
-	}
-
-	return (
-		<header className="border-b border-white/5 bg-black/20 backdrop-blur-xl px-5 py-4">
-			<div className="flex items-center justify-between gap-4">
-				<div className="flex items-center gap-3">
-					<div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/15 font-semibold text-sky-300">
-						{selectedConversation?.contact.name[0].toUpperCase()}
-					</div>
-					<div>
-						<div className="flex items-center gap-2">
-							<h1 className="font-medium">{selectedConversation?.contact.name}</h1>
-							<div className="h-2 w-2 rounded-full bg-emerald-400" />
-						</div>
-						<p className="text-sm text-zinc-500">{isAiMode ? 'IA ativa' : 'Atendimento humano'}</p>
-					</div>
-				</div>
-				<div className="flex items-center gap-2">
-					<button className={`transition-colors ${shake ? "animate-shake" : ""} cursor-pointer rounded-2xl px-4 py-2 text-sm ${isAiMode ? unselectedButtonStyle : selectedButtonStyle} `} onClick={handleTakeControl}>
-						{isAiMode ? 'Assumir atendimento' : 'Atendente ativo'}
-					</button>
-					<button
-						disabled={!isAiMode}
-						className={`cursor-pointer rounded-2xl px-4 py-2 text-sm transition-colors ${isAiMode ? selectedButtonStyle : unselectedButtonStyle} disabled:cursor-not-allowed disabled:opacity-50`}>
-						{isAiMode ? 'IA ativa' : 'IA inativa'}
-					</button>
-					<button
-						onClick={openOrderDrawerWrapper}
-						className="cursor-pointer rounded-2xl px-4 py-2 text-sm border border-white/5 bg-[#181a1f] text-zinc-200 hover:bg-[#1d2026] transition flex items-center gap-2"
-					>
-						<Package size={16} />
-						Criar pedido
-					</button>
-				</div>
-			</div>
-		</header>
-	)
+  return (
+    <header className="relative z-10 shrink-0 border-b border-white/5 bg-black/20 px-2 py-2 backdrop-blur-xl md:px-5 md:py-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-2 md:gap-3">
+          <button
+            type="button"
+            aria-label="Voltar para conversas"
+            onClick={() => {
+              onCloseOrderDrawer()
+              deselectConversation()
+            }}
+            className="rounded-xl p-2 text-zinc-300 hover:bg-white/10 md:hidden"
+          >
+            <ArrowLeft size={20} />
+          </button>
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-500/15 font-semibold text-sky-300 md:h-12 md:w-12 md:rounded-2xl">
+            {selectedConversation?.contact.name[0].toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h1 className="truncate font-medium">{selectedConversation?.contact.name}</h1>
+              <div className="h-2 w-2 rounded-full bg-emerald-400" />
+            </div>
+            <p className="truncate text-xs text-zinc-500 md:text-sm">{isAiMode ? 'IA ativa' : 'Atendimento humano'}</p>
+          </div>
+        </div>
+        <ChatHeadActions onOpenOrderDrawer={onOpenOrderDrawer} />
+      </div>
+    </header>
+  )
 }

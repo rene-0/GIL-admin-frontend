@@ -1,5 +1,4 @@
-export type Message = CustomerMessage | AIMessage | AgentMessage
-
+export type Message = CustomerMessage | AIMessage | AgentMessage | AutomaticMessage
 interface BaseMessage {
   id: string
   content: string
@@ -29,4 +28,9 @@ interface AIMessage extends BaseMessage {
 interface AgentMessage extends BaseMessage {
   sender: 'agent'
   adminId: string
+}
+
+interface AutomaticMessage extends BaseMessage {
+  sender: 'automatic-schedule-reply' | 'automatic-message-type-reply' | 'automatic-unintelligible-audio-reply'
+  adminId: null
 }

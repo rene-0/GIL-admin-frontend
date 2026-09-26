@@ -5,16 +5,16 @@ import { useAuth } from "../../../context/auth/AuthContext"
 const linkBaseCss = "w-full flex items-center px-4 py-3 rounded-xl text-sm transition text-zinc-400 hover:bg-[#181a1f]"
 const linkActiveCss = "bg-[#1c1f26] text-white"
 
-export function Sidebar() {
+export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 	const { userName, logout } = useAuth()
 
 	return (
-		<aside className="w-62.5 bg-[#111214] border border-[#1d1f24] rounded-3xl p-5 flex flex-col">
+		<aside className="flex h-full min-h-0 w-full flex-col overflow-y-auto rounded-r-3xl border border-[#1d1f24] bg-[#111214] p-5 pt-16 xl:w-62.5 xl:rounded-3xl xl:pt-5">
 			<div className="mb-8">
 				<h1 className="text-xl font-semibold">Dashboard</h1>
 				<p className="text-sm text-zinc-500">Painel administrativo</p>
 			</div>
-			<nav className="space-y-2">
+			<nav className="space-y-2" onClick={(event) => { if ((event.target as HTMLElement).closest('a')) onNavigate?.() }}>
 				<NavLink
 					to="/atendimento"
 					className={({ isActive }) => `${linkBaseCss} ${isActive ? linkActiveCss : ""}`}
@@ -59,7 +59,7 @@ export function Sidebar() {
 				</NavLink>
 			</nav>
 			<div className="flex gap-2 mt-auto">
-				<div className="w-full flex-1 shrink-0 items-center px-4 py-3 rounded-xl text-sm transition text-zinc-400 hover:bg-[#181a1f] cursor-pointer">
+				<div className="min-w-0 flex-1 truncate items-center px-4 py-3 rounded-xl text-sm transition text-zinc-400 hover:bg-[#181a1f] cursor-pointer">
 					{userName}
 				</div>
 				<button

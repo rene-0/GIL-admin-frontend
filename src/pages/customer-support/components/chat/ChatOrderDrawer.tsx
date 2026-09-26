@@ -1,15 +1,15 @@
 import { CircleDollarSign, Motorbike, Package, Phone, X } from 'lucide-react'
 import { useContext, useEffect, useState } from 'react'
+import { useAuth } from '../../../../context/auth/AuthContext'
 import { AxiosHttpClient } from '../../../../helpers/axios-http-client'
 import { Ingredient } from '../../../../models/types/Ingredient'
+import { Order } from '../../../../models/types/Orders'
 import { Product } from '../../../../models/types/Product'
+import { OptionSelector } from '../../../../ui/OptionSelector'
 import { AppToast } from '../../../../ui/toast/Toast'
 import { ProductSearchInput } from '../../../orders/components/order-modal/components/product-search-input/ProductSearchInput'
 import { OrderProduct } from '../../../orders/components/order-modal/components/product/OrderProduct'
 import { ConversationContext } from '../../context/conversation/ConversationContext'
-import { Order } from '../../../../models/types/Orders'
-import { OptionSelector } from '../../../../ui/OptionSelector'
-import { useAuth } from '../../../../context/auth/AuthContext'
 
 type ChatOrderDrawerProps = {
   open: boolean
@@ -93,7 +93,9 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
         index === changedIndex
           ? {
               ...product,
-              ingredients: product.ingredients.map((ingredient) => (ingredient.id === ingredientId ? { ...ingredient, removed: !ingredient.removed } : { ...ingredient })),
+              ingredients: product.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId ? { ...ingredient, removed: !ingredient.removed } : { ...ingredient },
+              ),
             }
           : product,
       ),
@@ -108,25 +110,28 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
 
   return (
     <div
-      className={`relative z-10 flex h-full flex-col overflow-hidden transition-all duration-300 ease-in-out ${open ? 'w-2xl opacity-100 pointer-events-auto' : 'w-0 opacity-0 pointer-events-none'}`}
+      role="dialog"
+      aria-modal={open}
+      aria-label="Novo pedido"
+      className={`@container absolute inset-0 z-20 flex flex-col overflow-hidden rounded-3xl bg-[#111214] shadow-2xl transition-opacity duration-200 ${open ? 'opacity-100' : 'pointer-events-none invisible opacity-0'}`}
     >
-      <div className="h-full w-full rounded-3xl border border-[#23252b] bg-[#111214] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-8 py-6 border-b border-[#23252b]">
+      <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-3xl border border-[#23252b] bg-[#111214]">
+        <div className="flex items-center justify-between gap-3 px-4 py-4 border-b border-[#23252b] @min-[36rem]:px-8 @min-[36rem]:py-6">
           <div>
-            <h2 className="text-2xl font-semibold text-white">Novo Pedido</h2>
+            <h2 className="text-xl font-semibold text-white @min-[36rem]:text-2xl">Novo Pedido</h2>
             <p className="text-sm text-zinc-500 mt-1">Crie um pedido diretamente pela conversa</p>
           </div>
           <button
             onClick={onClose}
-            className="cursor-pointer w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
+            className="shrink-0 cursor-pointer w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="p-8 max-h-[70vh] overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto p-4 @min-[36rem]:p-8">
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                 <Phone size={18} />
               </div>
               <div>
@@ -143,7 +148,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
           </section>
           <section className="mt-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                 <CircleDollarSign size={18} />
               </div>
               <div>
@@ -167,7 +172,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
           </section>
           <section className="mt-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                 <Motorbike size={18} />
               </div>
               <div>
@@ -206,7 +211,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
           <section className="mt-8">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+                <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                   <Package size={18} />
                 </div>
                 <div>
@@ -221,9 +226,8 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
             <div className="space-y-5">
               {products.length ? (
                 products.map((product, index) => (
-                  /* Remove Math.random latter */
                   <OrderProduct
-                    key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
+                    key={`${index}-${product.id}`}
                     product={product}
                     removeProduct={() => removeProduct(index)}
                     changeQuantity={(quantity) => changeQuantity(index, quantity)}
@@ -238,11 +242,11 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
             </div>
           </section>
           <section className="mt-8">
-            <div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-6 flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#23252b] bg-[#181a1f] p-4 @min-[36rem]:p-6">
               <div>
                 <p className="text-sm text-zinc-500">Total do pedido</p>
-                <div className="flex items-center justify-center gap-2 mt-1">
-                  <h3 className="text-4xl font-semibold text-white">{formatedTotal}</h3>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <h3 className="text-2xl font-semibold text-white @min-[36rem]:text-4xl">{formatedTotal}</h3>
                   {deliveryType === 'delivery' && <p className="text-lg font-medium text-white"> + {formatedDeliveryFee}</p>}
                 </div>
               </div>
@@ -250,7 +254,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
             </div>
           </section>
         </div>
-        <div className="px-8 py-6 border-t border-[#23252b] bg-[#0f1013] flex items-center justify-end gap-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#23252b] bg-[#0f1013] px-4 py-3 @min-[36rem]:gap-4 @min-[36rem]:px-8 @min-[36rem]:py-6">
           <button onClick={onClose} className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition">
             Cancelar
           </button>

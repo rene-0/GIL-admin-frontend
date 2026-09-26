@@ -207,24 +207,24 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-6">
-      <div className="w-full max-w-3xl rounded-3xl border border-[#23252b] bg-[#111214] shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-8 py-6 border-b border-[#23252b]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md p-3 sm:p-6">
+      <div className="flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)] w-full max-w-3xl rounded-3xl border border-[#23252b] bg-[#111214] shadow-2xl overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-6 border-b border-[#23252b]">
           <div>
-            <h2 className="text-2xl font-semibold text-white">{mode === 'create' ? 'Novo Pedido' : 'Editar Pedido'}</h2>
+            <h2 className="text-xl sm:text-2xl font-semibold text-white">{mode === 'create' ? 'Novo Pedido' : 'Editar Pedido'}</h2>
             <p className="text-sm text-zinc-500 mt-1">Adicione produtos e personalize ingredientes</p>
           </div>
           <button
             onClick={onClose}
-            className="w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
+            className="shrink-0 w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="p-8 max-h-[75vh] overflow-y-auto">
+        <div className="min-h-0 overflow-y-auto p-4 sm:p-8">
           <section>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                 <Phone size={18} />
               </div>
               <div>
@@ -236,7 +236,7 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
           </section>
           <section className="mt-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                 <CircleDollarSign size={18} />
               </div>
               <div>
@@ -260,7 +260,7 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
           </section>
           <section className="mt-8">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                 <Motorbike size={18} />
               </div>
               <div>
@@ -297,9 +297,9 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
             )}
           </section>
           <section className="mt-8">
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex shrink-0 items-center justify-between gap-3 mb-5">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
+                <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
                   <Hamburger size={18} />
                 </div>
                 <div>
@@ -313,9 +313,8 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
             </div>
             {products.length ? (
               products.map((product, index) => (
-                /* Remove Math.random latter */
                 <OrderProduct
-                  key={`${index}-${product.id}-${product.name}-${product.quantity}-${Math.random()}`}
+                  key={`${index}-${product.id}`}
                   product={product}
                   removeProduct={() => removeProduct(index)}
                   changeQuantity={(quantity) => changeQuantity(index, quantity)}
@@ -329,11 +328,11 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
             )}
           </section>
           <section className="mt-8">
-            <div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-6 flex items-center justify-between">
+            <div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-4 sm:p-6 flex shrink-0 flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="text-sm text-zinc-500">Total do pedido</p>
-                <div className="flex items-center justify-center gap-2 mt-1">
-                  <h3 className="text-4xl font-semibold text-white">{formatedTotal}</h3>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <h3 className="text-2xl sm:text-4xl font-semibold text-white">{formatedTotal}</h3>
                   {deliveryType === 'delivery' && <p className="text-lg font-medium text-white"> + {formatedDeliveryFee}</p>}
                 </div>
               </div>
@@ -341,11 +340,11 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
             </div>
           </section>
         </div>
-        <div className="cursor-pointer px-8 py-6 border-t border-[#23252b] bg-[#0f1013] flex items-center justify-end gap-4">
-          <button onClick={onClose} className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition">
+        <div className="cursor-pointer px-4 py-4 sm:px-8 sm:py-6 border-t border-[#23252b] bg-[#0f1013] flex shrink-0 flex-wrap items-center justify-end gap-4">
+          <button onClick={onClose} className="h-11 px-4 sm:h-12 sm:px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition">
             Cancelar
           </button>
-          <button onClick={saveOrder} className="cursor-pointer h-12 px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition">
+          <button onClick={saveOrder} className="cursor-pointer h-11 px-4 sm:h-12 sm:px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition">
             {mode === 'create' ? 'Criar Pedido' : 'Salvar Alterações'}
           </button>
         </div>

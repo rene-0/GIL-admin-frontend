@@ -40,7 +40,7 @@ export function IngredientSearchInput({ onSelect }: IngredientSearchInputProps) 
 					value={search}
 					onChange={(e) => setSearch(e.target.value)}
 					placeholder="Buscar ingrediente..."
-					className="flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
+					className="min-w-0 w-full flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
 				/>
 				{loading && (
 					<Loader2
@@ -50,7 +50,7 @@ export function IngredientSearchInput({ onSelect }: IngredientSearchInputProps) 
 				)}
 			</div>
 			{!!ingredients.length && search && (
-				<div className="absolute z-30 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] overflow-hidden shadow-2xl max-h-[350px] overflow-y-auto">
+				<div className="absolute z-30 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] overflow-hidden shadow-2xl max-h-[min(350px,45dvh)] overflow-y-auto">
 					{ingredients.map((ingredient) => (
 						<button
 							key={ingredient.id}
@@ -60,16 +60,16 @@ export function IngredientSearchInput({ onSelect }: IngredientSearchInputProps) 
 							}}
 							className="cursor-pointer w-full px-4 py-4 border-b border-[#23252b] last:border-none hover:bg-[#20232a] transition text-left"
 						>
-							<div className="flex items-center justify-between gap-4">
-								<div className="flex items-center gap-3">
-									<div className="w-10 h-10 rounded-xl bg-[#111214] border border-[#2b2f38] flex items-center justify-center text-zinc-400">
+							<div className="flex flex-wrap items-center justify-between gap-4">
+								<div className="flex min-w-0 items-center gap-3">
+									<div className="shrink-0 w-10 h-10 rounded-xl bg-[#111214] border border-[#2b2f38] flex items-center justify-center text-zinc-400">
 										<Beef size={16} />
 									</div>
 									<div>
 										<p className="text-sm font-medium text-zinc-400">{ingredient.name}</p>
 									</div>
 								</div>
-								<div className="text-right">
+								<div className="shrink-0 text-right">
 									<p className="text-xs text-zinc-500 mt-1">Adicionar</p>
 								</div>
 							</div>

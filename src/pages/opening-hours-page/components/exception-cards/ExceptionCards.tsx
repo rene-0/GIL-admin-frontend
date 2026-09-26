@@ -22,9 +22,9 @@ const formatPeriod = (period: string) => new Date(period).toLocaleDateString(
 export function ExceptionCards({ exceptions, onCreate, onEdit, onDelete }: ExceptionCardsProps) {
 	return (
 		<div className="rounded-3xl border border-[#23252b] bg-[#181a1f]">
-			<div className="flex items-center justify-between border-b border-[#23252b] px-6 py-5">
+			<div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#23252b] px-4 py-4 sm:px-6 sm:py-5">
 				<div className="flex items-center gap-4">
-					<div className="w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
+					<div className="shrink-0 w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
 						<CalendarDays size={20} className="text-white" />
 					</div>
 					<div>
@@ -42,7 +42,7 @@ export function ExceptionCards({ exceptions, onCreate, onEdit, onDelete }: Excep
 					Nova exceção
 				</button>
 			</div>
-			<div className="p-6">
+			<div className="p-3 sm:p-6">
 				{exceptions.length === 0 && (
 					<div className="rounded-2xl border border-dashed border-[#2b2f38] py-12 text-center">
 						<CalendarDays size={40} className="mx-auto text-zinc-600" />
@@ -53,7 +53,7 @@ export function ExceptionCards({ exceptions, onCreate, onEdit, onDelete }: Excep
 				<div className="space-y-4">
 					{exceptions.map((exception) => (
 						<div key={exception.id} className="rounded-2xl border border-[#23252b] bg-[#111214] p-5">
-							<div className="flex items-start justify-between">
+							<div className="flex flex-wrap items-start justify-between gap-3">
 								<div>
 									<p className="text-white font-medium">
 										{formatPeriod(exception.startDate)} até {formatPeriod(exception.endDate)}
@@ -76,7 +76,7 @@ export function ExceptionCards({ exceptions, onCreate, onEdit, onDelete }: Excep
 											<div key={period.id} className="text-sm text-zinc-400">{period.start} às {period.end}</div>
 										))}
 									</div>
-									<p className="mt-4 text-sm text-zinc-500">{exception.reason}</p>
+									<p className="mt-4 break-words text-sm text-zinc-500">{exception.reason}</p>
 								</div>
 								<div className="flex gap-2">
 									<button

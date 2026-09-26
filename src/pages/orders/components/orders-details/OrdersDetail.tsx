@@ -1,4 +1,4 @@
-import { Hamburger } from "lucide-react"
+import { Hamburger, X } from "lucide-react"
 import { AxiosHttpClient } from "../../../../helpers/axios-http-client"
 import { Order } from "../../../../models/types/Orders"
 import { AppToast } from "../../../../ui/toast/Toast"
@@ -7,6 +7,7 @@ import "./OrdersDetails.css"
 type OrdersDetailProps = {
 	selectedOrder?: Order
 	onOpenOrderModal: () => void
+	onClose: () => void
 }
 
 type OrderStatus =
@@ -32,7 +33,7 @@ const statusColor: Record<OrderStatus, string> = {
 	canceled: 'bg-red-500/10 text-red-400 border-red-500/20',
 }
 
-export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailProps) {
+export function OrdersDetail({ selectedOrder, onOpenOrderModal, onClose }: OrdersDetailProps) {
 	const updateOrderStatus = async (orderId: string | undefined, status: OrderStatus) => {
 		try {
 			if (!orderId) {
@@ -58,12 +59,13 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 	}
 
 	return (
-		<aside data-active={!!selectedOrder?.id} className="w-105 p-6 bg-[#0f1013] data-[active=true]:flex flex-col hidden">
+		<aside data-active={!!selectedOrder?.id} className="fixed inset-0 z-40 min-w-0 overflow-y-auto overscroll-contain p-4 sm:p-6 bg-[#0f1013] data-[active=true]:flex flex-col hidden min-[1600px]:static min-[1600px]:w-96 min-[1600px]:shrink-0">
 			<div className="flex items-start justify-between mb-6">
 				<div>
-					<h3 className="text-xl font-semibold"># {selectedOrder?.id}</h3>
+					<h3 className="break-words text-xl font-semibold"># {selectedOrder?.id}</h3>
 					<p className="text-sm text-zinc-500">Detalhes do pedido</p>
 				</div>
+				<button type="button" aria-label="Fechar detalhes" onClick={onClose} className="shrink-0 rounded-xl p-2 text-zinc-400 hover:bg-white/10"><X size={20} /></button>
 			</div>
 			<div className="flex gap-2 flex-wrap mb-6">
 				{STATUS_OPTIONS.map((status) =>
@@ -119,8 +121,8 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal }: OrdersDetailPr
 							<div className="flex items-center">
 								<div className="text-emerald-400 mr-1"><Hamburger size={18} /></div>
 								<div className="font-bold text-sm text-zinc-50 mr-2">{orderProduct.quantity}x</div>
-								<p title={orderProduct.product.name} className="text-sm font-medium truncate max-w-50">{orderProduct.product.name}</p>
-								<p className="text-sm font-black ml-auto">{orderProduct.product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+								<p title={orderProduct.product.name} className="min-w-0 flex-1 truncate text-sm font-medium">{orderProduct.product.name}</p>
+								<p className="shrink-0 text-sm font-black ml-2">{orderProduct.product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
 							</div>
 							<ul>
 								{orderProduct.product.ingredients.map((ingredient) => <li key={`${orderProduct.product.id}-${ingredient.id}`} className="text-xs text-zinc-500 mt-1 ml-8 list-disc">{ingredient.name}</li>)}

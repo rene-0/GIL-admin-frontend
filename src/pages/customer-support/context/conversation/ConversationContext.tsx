@@ -9,6 +9,7 @@ type States = {
 type ConversationContextType = {
 	states: States
 	selectConversation: (conversationId: Conversation['id']) => void
+	deselectConversation: () => void
 	updateConversation: (conversationId: Conversation['id'], patch: Partial<Conversation>) => void
 }
 
@@ -18,5 +19,6 @@ export const ConversationContext = createContext<ConversationContextType>({
 		selectedConversation: undefined,
 	},
 	selectConversation: () => { },
+	deselectConversation: () => { },
 	updateConversation: () => { },
 })

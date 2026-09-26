@@ -78,6 +78,7 @@ export function ConversationContextProvider({ children }: ConversationContextPro
 					selectedConversation,
 				},
 				selectConversation,
+				deselectConversation: () => setSelectedConversationId(undefined),
 				updateConversation,
 			}}
 		>
