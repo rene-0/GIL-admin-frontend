@@ -99,7 +99,12 @@ export function OrderPrint({ selectedOrder }: OrderPrintProps) {
       </div>
       <div className="separator" />
       <div className="flex">
-        {selectedOrder.deliveryType === 'delivery' ? (
+        {selectedOrder.deliveryType === 'dine_in' ? (
+          <div>
+            <span className="font-bold">Consumo no local: </span>
+            <strong>{selectedOrder.table?.name || 'Sem mesa'}</strong>
+          </div>
+        ) : selectedOrder.deliveryType === 'delivery' ? (
           <div className="mb-1 flex justify-between">
             <span className="font-bold">Entrega: </span>
             <strong>{selectedOrder.address}</strong>

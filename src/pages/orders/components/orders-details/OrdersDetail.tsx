@@ -99,15 +99,22 @@ export function OrdersDetail({ selectedOrder, onOpenOrderModal, onClose }: Order
 				</div>
 			)}
 			<div className="border border-[#23252b] bg-[#181a1f] rounded-2xl p-5 mb-6">
-				<h4 className="font-medium mb-4">Pagamento e entrega</h4>
+				<h4 className="font-medium mb-4">Pagamento e atendimento</h4>
 				<div className="space-y-3 text-sm">
 					<div>
 						<p className="text-zinc-500">Forma de pagamento</p>
 						<p>{selectedOrder?.paymentType === 'money' ? 'Dinheiro' : selectedOrder?.paymentType === 'card' ? 'Cartão' : 'Não informado'}</p>
 					</div>
 					<div>
-						<p className="text-zinc-500">Endereço</p>
-						<p className="break-words">{selectedOrder?.address || 'Não informado'}</p>
+						<p className="text-zinc-500">Atendimento</p>
+						<p>{selectedOrder?.deliveryType === 'dine_in' ? 'Consumo no local' : selectedOrder?.deliveryType === 'takeout' ? 'Retirada' : 'Entrega'}</p>
+						{selectedOrder?.deliveryType === 'dine_in' && <p className="mt-2 break-words">Mesa: {selectedOrder.table?.name || 'Sem mesa'}</p>}
+						{selectedOrder?.deliveryType === 'delivery' && (
+							<>
+								<p className="mt-3 text-zinc-500">Endereço</p>
+								<p className="break-words">{selectedOrder.address || 'Não informado'}</p>
+							</>
+						)}
 					</div>
 				</div>
 			</div>

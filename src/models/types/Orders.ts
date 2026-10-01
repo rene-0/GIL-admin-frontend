@@ -1,5 +1,6 @@
 import { Admin } from "./Admin"
 import { Contact } from "./Contact"
+import { EstablishmentTable } from "./EstablishmentTable"
 import { OrderProduct } from "./OrderProduct"
 
 export type Order = {
@@ -9,7 +10,9 @@ export type Order = {
   user?: unknown
   contact?: Contact
   paymentType: "money" | "card"
-  deliveryType: 'delivery' | 'takeout'
+  deliveryType: 'delivery' | 'takeout' | 'dine_in'
+  tableId: string | null
+  table: EstablishmentTable | null
   address: string | null
   deliveryFee: number | null
   orderProducts: OrderProduct[]

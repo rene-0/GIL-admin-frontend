@@ -1,17 +1,19 @@
+import { isAxiosError } from 'axios'
 import { CircleDollarSign, Hamburger, Motorbike, Phone, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useAuth } from '../../../../context/auth/AuthContext'
 import { AxiosHttpClient } from '../../../../helpers/axios-http-client'
 import { Contact } from '../../../../models/types/Contact'
 import { Ingredient } from '../../../../models/types/Ingredient'
 import { Order } from '../../../../models/types/Orders'
 import { PaginatedResponse } from '../../../../models/types/PaginatedResponse'
 import { Product } from '../../../../models/types/Product'
+import { OptionSelector } from '../../../../ui/OptionSelector'
 import { AppToast } from '../../../../ui/toast/Toast'
 import { ContactSearchInput } from './components/contact-search-input/ContactSearchInput'
 import { ProductSearchInput } from './components/product-search-input/ProductSearchInput'
 import { OrderProduct } from './components/product/OrderProduct'
-import { OptionSelector } from '../../../../ui/OptionSelector'
-import { useAuth } from '../../../../context/auth/AuthContext'
+import { TableSelector } from './components/TableSelector'
 
 type OrderModalProps = {
   open: boolean
@@ -32,6 +34,8 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
   const [contact, setContact] = useState<Contact>()
   const [paymentType, setPaymentType] = useState<Order['paymentType']>('money')
   const [deliveryType, setDeliveryType] = useState<Order['deliveryType']>('delivery')
+  const [tableId, setTableId] = useState<string | null>(null)
+  const [currentTable, setCurrentTable] = useState<Order['table']>(null)
   const [address, setAddress] = useState<Order['address']>('')
 
   const { configuration } = useAuth()
@@ -54,6 +58,7 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
           contactId: contact?.id,
           paymentType,
           deliveryType,
+          tableId: deliveryType === 'dine_in' ? tableId : null,
           address: deliveryType === 'delivery' ? address : null,
           products: products.map((product) => ({
             id: product.id,
@@ -66,7 +71,10 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
       onSave()
     } catch (error) {
       console.log('Error', error)
-      AppToast.error({ title: 'Erro', description: 'Falha ao criar pedido' })
+      AppToast.error({
+        title: 'Erro',
+        description: isAxiosError(error) ? error.response?.data?.error?.message || 'Falha ao criar pedido' : 'Falha ao criar pedido',
+      })
     }
   }
 
@@ -79,6 +87,7 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
           contactId: contact?.id,
           paymentType,
           deliveryType,
+          tableId: deliveryType === 'dine_in' ? tableId : null,
           address: deliveryType === 'delivery' ? address : null,
           products: products.map((product) => ({
             id: product.id,
@@ -91,7 +100,10 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
       onSave()
     } catch (error) {
       console.log('Error', error)
-      AppToast.error({ title: 'Erro', description: 'Falha ao atualizar pedido' })
+      AppToast.error({
+        title: 'Erro',
+        description: isAxiosError(error) ? error.response?.data?.error?.message || 'Falha ao atualizar pedido' : 'Falha ao atualizar pedido',
+      })
     }
   }
 
@@ -113,6 +125,8 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
       setPaymentType(order.paymentType ?? 'money')
       setDeliveryType(order.deliveryType ?? 'delivery')
       setAddress(order.address ?? '')
+      setTableId(order.tableId ?? null)
+      setCurrentTable(order.table ?? null)
       const paginatedProducts = await AxiosHttpClient.request<PaginatedResponse<Product[]>>({
         url: `/products`,
         method: 'GET',
@@ -133,7 +147,10 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
         order.orderProducts.map((orderProduct) => {
           const product = orderProduct.product
           const orderProductIngredientIds = product.ingredients.map(({ id }) => id)
-          const ingredients = productIngredients[product.id].map((ingredient) => ({ ...ingredient, removed: !orderProductIngredientIds.includes(ingredient.id) }))
+          const ingredients = productIngredients[product.id].map((ingredient) => ({
+            ...ingredient,
+            removed: !orderProductIngredientIds.includes(ingredient.id),
+          }))
           return {
             ...product,
             ingredients: ingredients,
@@ -172,7 +189,9 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
         index === changedIndex
           ? {
               ...product,
-              ingredients: product.ingredients.map((ingredient) => (ingredient.id === ingredientId ? { ...ingredient, removed: !ingredient.removed } : { ...ingredient })),
+              ingredients: product.ingredients.map((ingredient) =>
+                ingredient.id === ingredientId ? { ...ingredient, removed: !ingredient.removed } : { ...ingredient },
+              ),
             }
           : product,
       ),
@@ -180,13 +199,15 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
   }
 
   useEffect(() => {
-    if (open && (deliveryFee === undefined || deliveryFee === null)) {
+    if (open && deliveryType === 'delivery' && (deliveryFee === undefined || deliveryFee === null)) {
       AppToast.warning({
         title: 'Aviso',
         description: 'A taxa de entrega não está configurada. Configure-a nas configurações do sistema.',
       })
     }
+  }, [open, deliveryType, deliveryFee])
 
+  useEffect(() => {
     if (open && selectedOrderId) {
       loadOrder(selectedOrderId)
     }
@@ -198,6 +219,8 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
       setProducts([])
       setPaymentType('money')
       setDeliveryType('delivery')
+      setTableId(null)
+      setCurrentTable(null)
       setAddress('')
     }
   }, [open])
@@ -264,23 +287,34 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
                 <Motorbike size={18} />
               </div>
               <div>
-                <h3 className="text-lg font-medium text-white">Entrega ou retirada</h3>
+                <h3 className="text-lg font-medium text-white">Forma de atendimento</h3>
                 <p className="text-sm text-zinc-500">Escolha a forma de recebimento</p>
               </div>
             </div>
             <div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
               <div>
                 <p className="text-sm text-zinc-400 mb-3">Forma de recebimento</p>
-                <OptionSelector<'delivery' | 'takeout'>
+                <OptionSelector<Order['deliveryType']>
                   value={deliveryType}
                   options={[
                     { label: 'Entrega', value: 'delivery' },
                     { label: 'Retirada', value: 'takeout' },
+                    { label: 'No local', value: 'dine_in' },
                   ]}
-                  onChange={setDeliveryType}
+                  onChange={(value) => {
+                    setDeliveryType(value)
+                    if (value !== 'dine_in') {
+                      setTableId(null)
+                    }
+                  }}
                 />
               </div>
             </div>
+            {deliveryType === 'dine_in' && (
+              <div className="mt-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-5">
+                <TableSelector value={tableId} onChange={setTableId} currentTable={currentTable} />
+              </div>
+            )}
             {deliveryType === 'delivery' && (
               <div className="mt-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
                 <div>
@@ -341,10 +375,16 @@ export function OrderModal({ open, selectedOrderId, onClose, onSave }: OrderModa
           </section>
         </div>
         <div className="cursor-pointer px-4 py-4 sm:px-8 sm:py-6 border-t border-[#23252b] bg-[#0f1013] flex shrink-0 flex-wrap items-center justify-end gap-4">
-          <button onClick={onClose} className="h-11 px-4 sm:h-12 sm:px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition">
+          <button
+            onClick={onClose}
+            className="h-11 px-4 sm:h-12 sm:px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition"
+          >
             Cancelar
           </button>
-          <button onClick={saveOrder} className="cursor-pointer h-11 px-4 sm:h-12 sm:px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition">
+          <button
+            onClick={saveOrder}
+            className="cursor-pointer h-11 px-4 sm:h-12 sm:px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition"
+          >
             {mode === 'create' ? 'Criar Pedido' : 'Salvar Alterações'}
           </button>
         </div>

@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import { CircleDollarSign, Motorbike, Package, Phone, X } from 'lucide-react'
 import { useContext, useEffect, useState } from 'react'
 import { useAuth } from '../../../../context/auth/AuthContext'
@@ -9,6 +10,7 @@ import { OptionSelector } from '../../../../ui/OptionSelector'
 import { AppToast } from '../../../../ui/toast/Toast'
 import { ProductSearchInput } from '../../../orders/components/order-modal/components/product-search-input/ProductSearchInput'
 import { OrderProduct } from '../../../orders/components/order-modal/components/product/OrderProduct'
+import { TableSelector } from '../../../orders/components/order-modal/components/TableSelector'
 import { ConversationContext } from '../../context/conversation/ConversationContext'
 
 type ChatOrderDrawerProps = {
@@ -27,6 +29,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
   const [products, setProducts] = useState<OrderProductType[]>([])
   const [paymentType, setPaymentType] = useState<Order['paymentType']>('money')
   const [deliveryType, setDeliveryType] = useState<Order['deliveryType']>('delivery')
+  const [tableId, setTableId] = useState<string | null>(null)
   const [address, setAddress] = useState<Order['address']>('')
   const { configuration } = useAuth()
 
@@ -57,6 +60,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
           })),
           paymentType,
           deliveryType,
+          tableId: deliveryType === 'dine_in' ? tableId : null,
           address: deliveryType === 'delivery' ? address : null,
         },
       })
@@ -64,7 +68,10 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
       onClose()
     } catch (error) {
       console.log('Error', error)
-      AppToast.error({ title: 'Erro', description: 'Falha ao criar pedido' })
+      AppToast.error({
+        title: 'Erro',
+        description: isAxiosError(error) ? error.response?.data?.error?.message || 'Falha ao criar pedido' : 'Falha ao criar pedido',
+      })
     }
   }
 
@@ -105,6 +112,10 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
   useEffect(() => {
     if (!open) {
       setProducts([])
+      setTableId(null)
+      setDeliveryType('delivery')
+      setAddress('')
+      setPaymentType('money')
     }
   }, [open])
 
@@ -176,23 +187,34 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
                 <Motorbike size={18} />
               </div>
               <div>
-                <h3 className="text-lg font-medium text-white">Entrega ou retirada</h3>
+                <h3 className="text-lg font-medium text-white">Forma de atendimento</h3>
                 <p className="text-sm text-zinc-500">Escolha a forma de recebimento</p>
               </div>
             </div>
             <div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
               <div>
                 <p className="text-sm text-zinc-400 mb-3">Forma de recebimento</p>
-                <OptionSelector<'delivery' | 'takeout'>
+                <OptionSelector<Order['deliveryType']>
                   value={deliveryType}
                   options={[
                     { label: 'Entrega', value: 'delivery' },
                     { label: 'Retirada', value: 'takeout' },
+                    { label: 'No local', value: 'dine_in' },
                   ]}
-                  onChange={setDeliveryType}
+                  onChange={(value) => {
+                    setDeliveryType(value)
+                    if (value !== 'dine_in') {
+                      setTableId(null)
+                    }
+                  }}
                 />
               </div>
             </div>
+            {open && deliveryType === 'dine_in' && (
+              <div className="mt-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-5">
+                <TableSelector value={tableId} onChange={setTableId} />
+              </div>
+            )}
             {deliveryType === 'delivery' && (
               <div className="mt-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-5 space-y-6">
                 <div>
