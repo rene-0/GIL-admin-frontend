@@ -18,9 +18,16 @@ const formatDate = (date: string) => {
 }
 
 const formatDeliveryType = (deliveryType?: Order['deliveryType']) => {
-  if (deliveryType === 'delivery') return 'Entrega'
-  if (deliveryType === 'takeout') return 'Retirar'
-  return 'Não informado'
+  switch (deliveryType) {
+    case 'delivery':
+      return 'Entrega'
+    case 'dine_in':
+      return 'No local'
+    case 'takeout':
+      return 'Retirar'
+    default:
+      return 'Não informado'
+  }
 }
 
 const formatDeliveryFee = (deliveryFee?: Order['deliveryFee']) => {
@@ -41,7 +48,8 @@ export function OrdersTable({ orders, selectOrder }: OrdersTableProps) {
             <th className="px-6 py-4 font-medium">ID</th>
             <th className="px-6 py-4 font-medium">Cliente</th>
             <th className="px-6 py-4 font-medium">Pagamento</th>
-            <th className="px-6 py-4 font-medium">Entrega/Retirar</th>
+            <th className="px-6 py-4 font-medium">Atendimento</th>
+            <th className="px-6 py-4 font-medium">Mesa</th>
             <th className="px-6 py-4 font-medium">Endereço</th>
             <th className="px-6 py-4 font-medium">Status</th>
             <th className="px-6 py-4 font-medium">Total</th>
@@ -75,8 +83,11 @@ export function OrdersTable({ orders, selectOrder }: OrdersTableProps) {
               <td data-label="Pagamento" className="px-6 text-sm text-zinc-300">
                 {formatPaymentType(order.paymentType)}
               </td>
-              <td data-label="Entrega/Retirar" className="px-6 text-sm text-zinc-400 max-w-48 truncate" title={formatDeliveryType(order.deliveryType)}>
+              <td data-label="Atendimento" className="px-6 text-sm text-zinc-400 max-w-48 truncate" title={formatDeliveryType(order.deliveryType)}>
                 {formatDeliveryType(order.deliveryType)}
+              </td>
+              <td data-label="Mesa" className="px-6 text-sm text-zinc-300">
+                {order.table?.name || '—'}
               </td>
               <td data-label="Endereço" className="px-6 text-sm text-zinc-400 max-w-48 truncate" title={order.address || ''}>
                 {order.address || '—'}

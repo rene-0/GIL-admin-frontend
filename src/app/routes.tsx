@@ -1,3 +1,4 @@
+import { TablesPage } from "../pages/tables/TablesPage"
 import { createBrowserRouter } from "react-router-dom"
 import { AdminLayout } from "../layout/admin-layout/AdminLayout"
 import { ConfigurationsPage } from "../pages/configurations/ConfigurationsPage"
@@ -28,6 +29,7 @@ export const router = createBrowserRouter([
 		children: [
 			{ path: "/", element: <OrdersPage /> },
 			{ path: "/orders", element: <OrdersPage /> },
+			{ path: "/tables", element: <TablesPage /> },
 			{ path: "/products", element: <ProductsPage /> },
 			{ path: "/ingredients", element: <IngredientsPage /> },
 			{ path: "/schedule", element: <OpeningHoursPage /> },

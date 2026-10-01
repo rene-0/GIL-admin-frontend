@@ -30,6 +30,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 					Pedidos
 				</NavLink>
 				<NavLink
+					to="/tables"
+					className={({ isActive }) => `${linkBaseCss} ${isActive ? linkActiveCss : ""}`}
+				>
+					<span className="h-2 w-2 rounded-full bg-teal-400 mr-1" />
+					Mesas
+				</NavLink>
+				<NavLink
 					to="/products"
 					className={({ isActive }) => `${linkBaseCss} ${isActive ? linkActiveCss : ""}`}
 				>
