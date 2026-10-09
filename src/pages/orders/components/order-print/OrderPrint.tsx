@@ -58,7 +58,7 @@ export function OrderPrint({ selectedOrder }: OrderPrintProps) {
                   {orderProduct.quantity}x {product.name}
                 </span>
                 <span className="font-bold">
-                  {(product.price * orderProduct.quantity).toLocaleString('pt-BR', {
+                  {(orderProduct.pricePaid * orderProduct.quantity).toLocaleString('pt-BR', {
                     style: 'currency',
                     currency: 'BRL',
                   })}
@@ -69,30 +69,11 @@ export function OrderPrint({ selectedOrder }: OrderPrintProps) {
                   <span key={ingredient.id}>+ {ingredient.name}</span>
                 ))}
               </div>
-              {/* Futuramente */}
-              {/* {orderProduct.removedIngredients?.length > 0 && (
-                <div className="removed-ingredients">
-                  <strong>REMOVER:</strong>
-
-                  {orderProduct.removedIngredients.map((ingredient) => (
-                    <span key={ingredient.id}>
-                      - {ingredient.name}
-                    </span>
-                  ))}
-                </div>
-              )} */}
-              {/* Futuramente */}
-              {/* {orderProduct.addedIngredients?.length > 0 && (
-                <div className="added-ingredients">
-                  <strong>ADICIONAR:</strong>
-
-                  {orderProduct.addedIngredients.map((ingredient) => (
-                    <span key={ingredient.id}>
-                      + {ingredient.name}
-                    </span>
-                  ))}
-                </div>
-              )} */}
+              <div className="flex flex-col pl-3 font-bold">
+                {orderProduct.modifications.map(modification => <span key={modification.id}>
+                  {modification.type === 'remove' ? 'SEM: ' : `EXTRA ${modification.quantity}x: `}{modification.ingredientName}
+                </span>)}
+              </div>
             </div>
           )
         })}

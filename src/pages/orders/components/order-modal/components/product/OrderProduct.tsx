@@ -1,72 +1,69 @@
 import { Trash2 } from 'lucide-react'
-
-type Ingredient = {
-  id: string
-  name: string
-  removed?: boolean
-}
-
-type Product = {
-  id: string
-  name: string
-  quantity: number
-  price: number
-  ingredients?: Ingredient[]
-}
+import { draftProductError, draftUnitPrice, modificationIsAvailable, OrderDraftProduct } from '../../../../../../helpers/order-draft'
+import { OrderIngredientOptions } from './OrderIngredientOptions'
 
 type OrderProductProps = {
-  product: Product
+  product: OrderDraftProduct
   removeProduct: () => void
-  toggleIngredient: (ingredientId: string) => void
   changeQuantity: (quantity: number) => void
+  changeModification: (ingredientId: string, type: 'add' | 'remove', quantity: number) => void
 }
 
-export function OrderProduct({ product, removeProduct, toggleIngredient, changeQuantity }: OrderProductProps) {
+const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+
+export function OrderProduct({ product, removeProduct, changeModification, changeQuantity }: OrderProductProps) {
+  const unitPrice = draftUnitPrice(product)
+  const error = draftProductError(product)
+  const unavailable = product.modifications.filter((item) => !modificationIsAvailable(product, item))
+
   return (
-    <div className="@container rounded-3xl border border-[#23252b] bg-[#181a1f] overflow-hidden">
-      <div className="p-3 @min-[34rem]:p-5">
-        <div className="grid grid-cols-[minmax(0,1fr)_70px_44px] gap-2 @min-[34rem]:grid-cols-[minmax(0,1fr)_100px_120px_44px] @min-[34rem]:gap-4">
-          <div className="flex min-w-0 items-center min-h-12 wrap-break-word py-2 rounded-xl border border-[#23252b] bg-[#111214] px-2 outline-none text-white @min-[34rem]:px-4">
-            {product.name}
-          </div>
-          <input
-            type="number"
-            aria-label={`Quantidade de ${product.name}`}
-            value={product.quantity}
-            className="h-12 min-w-0 rounded-xl border border-[#23252b] bg-[#111214] px-2 outline-none text-white @min-[34rem]:px-4"
-            onChange={(event) => changeQuantity(Number(event.currentTarget.value))}
-          />
-          <div className="col-span-3 row-start-2 flex items-center h-8 rounded-xl font-bold text-white @min-[34rem]:col-span-1 @min-[34rem]:row-start-auto @min-[34rem]:h-12 @min-[34rem]:px-4">
-            {product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
-          </div>
-          <button
-            className="cursor-pointer h-12 rounded-xl border border-red-500/20 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition flex items-center justify-center"
-            aria-label={`Remover ${product.name}`}
-            onClick={() => removeProduct()}
-          >
-            <Trash2 size={16} />
+    <div className="mb-4 rounded-3xl border border-[#23252b] bg-[#181a1f] p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <h4 className="min-w-0 flex-1 break-words font-medium">{product.name}</h4>
+        <input
+          type="number"
+          min={1}
+          max={10000}
+          step={1}
+          aria-label={'Quantidade de ' + product.name}
+          value={product.quantity}
+          className="h-12 w-20 rounded-xl border border-zinc-700 bg-[#111214] px-3"
+          onChange={(event) => changeQuantity(Number(event.target.value))}
+        />
+        <button type="button" aria-label={'Remover ' + product.name} onClick={removeProduct} className="rounded-xl bg-red-500/10 p-3 text-red-400">
+          <Trash2 size={18} />
+        </button>
+      </div>
+      <p className="mt-3 text-sm text-zinc-300">
+        {money(unitPrice)} por unidade · Subtotal {money(unitPrice * product.quantity)}
+      </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-400">
+          {error}
+        </p>
+      )}
+      {unavailable.map((modification) => (
+        <div key={modification.ingredientId} className="mt-2 text-sm text-amber-300">
+          Esta personalização não está mais disponível na receita atual.{' '}
+          <button type="button" className="underline" onClick={() => changeModification(modification.ingredientId, modification.type, 0)}>
+            Remover personalização
           </button>
         </div>
-      </div>
-      {!!product.ingredients?.length && (
-        <div className="border-t border-[#23252b] bg-[#14161b] p-5">
-          <div className="mb-4">
-            <h4 className="text-sm font-medium text-white">Ingredientes</h4>
-            <p className="text-xs text-zinc-500 mt-1">Clique para remover ingredientes</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {product.ingredients.map((ingredient) => {
-              return (
-                <button
-                  key={ingredient.id}
-                  className={`max-w-full cursor-pointer min-h-10 wrap-break-word px-3 py-2 rounded-xl border transition text-sm flex items-center gap-2 ${ingredient.removed ? `bg-red-500/10 border-red-500/20 text-red-300 line-through opacity-70` : `bg-[#1b1d23] border-[#2b2f38] text-white hover:bg-[#22252d]`}`}
-                  onClick={() => toggleIngredient(ingredient.id)}
-                >
-                  {ingredient.name}
-                </button>
-              )
-            })}
-          </div>
+      ))}
+      {!!product.recipe.length && (
+        <div className="mt-4 space-y-3 border-t border-zinc-700 pt-4">
+          <p className="text-xs text-zinc-400">
+            As escolhas abaixo se aplicam a cada unidade desta linha. Adicione outra linha para personalizações diferentes.
+          </p>
+          {product.recipe.map((ingredient) => (
+            <OrderIngredientOptions
+              key={ingredient.ingredientId}
+              ingredient={ingredient}
+              name={product.ingredients.find((item) => item.id === ingredient.ingredientId)?.name ?? 'Ingrediente'}
+              modification={product.modifications.find((item) => item.ingredientId === ingredient.ingredientId)}
+              onChange={(type, quantity) => changeModification(ingredient.ingredientId, type, quantity)}
+            />
+          ))}
         </div>
       )}
     </div>

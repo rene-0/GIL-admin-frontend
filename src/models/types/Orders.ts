@@ -17,6 +17,7 @@ export type Order = {
   deliveryFee: number | null
   orderProducts: OrderProduct[]
   total: number
+  returnToStock: boolean | null
   createdAt: string
   updatedAt: string
 }

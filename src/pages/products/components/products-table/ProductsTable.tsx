@@ -15,6 +15,7 @@ export function ProductsTable({ products, handleEditProduct }: ProductsTableProp
             <th className="px-6 py-4 font-medium">ID</th>
             <th className="px-6 py-4 font-medium">Nome</th>
             <th className="px-6 py-4 font-medium">Preço</th>
+            <th className="px-6 py-4 font-medium">Tipo</th>
             <th className="px-6 py-4 font-medium">Status</th>
             <th className="px-6 py-4 font-medium">Ingredientes</th>
           </tr>
@@ -37,6 +38,9 @@ export function ProductsTable({ products, handleEditProduct }: ProductsTableProp
               <td data-label="Preço" className="px-6 py-4 text-sm text-zinc-300">
                 {product.price.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
               </td>
+              <td data-label="Tipo" className="px-6 py-4 text-sm text-zinc-300">
+                {product.type === 'simple' ? 'Simples' : 'Composto'}
+              </td>
               <td data-label="Status" className="px-6 py-4 text-sm">
                 <span
                   className={`inline-flex rounded-full border px-2.5 py-1 text-xs ${product.active ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-400' : 'border-zinc-500/20 bg-zinc-500/10 text-zinc-400'}`}
@@ -45,7 +49,10 @@ export function ProductsTable({ products, handleEditProduct }: ProductsTableProp
                 </span>
               </td>
               <td data-label="Ingredientes" className="px-6 py-4 text-sm text-zinc-500">
-                {product.ingredients.map((ing) => ing.name).join(', ')}
+                {product.type === 'simple' ? 'Estoque próprio' : product.ingredients.map((ingredient) => {
+                  const row = product.recipe.find(item => item.ingredientId === ingredient.id)
+                  return ingredient.name + (row?.quantity === 0 ? ' (opcional)' : '')
+                }).join(', ')}
               </td>
             </tr>
           ))}

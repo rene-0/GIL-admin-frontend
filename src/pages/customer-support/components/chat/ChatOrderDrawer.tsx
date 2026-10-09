@@ -1,9 +1,9 @@
-import { isAxiosError } from 'axios'
 import { CircleDollarSign, Motorbike, Package, Phone, X } from 'lucide-react'
 import { useContext, useEffect, useState } from 'react'
 import { useAuth } from '../../../../context/auth/AuthContext'
+import { apiErrorMessage } from '../../../../helpers/api-error-message'
 import { AxiosHttpClient } from '../../../../helpers/axios-http-client'
-import { Ingredient } from '../../../../models/types/Ingredient'
+import { changeModification, draftProductError, draftUnitPrice, OrderDraftProduct } from '../../../../helpers/order-draft'
 import { Order } from '../../../../models/types/Orders'
 import { Product } from '../../../../models/types/Product'
 import { OptionSelector } from '../../../../ui/OptionSelector'
@@ -18,15 +18,9 @@ type ChatOrderDrawerProps = {
   onClose: () => void
 }
 
-type IngredientType = Ingredient & { removed: boolean }
-
-type OrderProductType = Omit<Product, 'ingredients'> & {
-  quantity: number
-  ingredients: IngredientType[]
-}
-
 export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
-  const [products, setProducts] = useState<OrderProductType[]>([])
+  const [isSaving, setIsSaving] = useState(false)
+  const [products, setProducts] = useState<OrderDraftProduct[]>([])
   const [paymentType, setPaymentType] = useState<Order['paymentType']>('money')
   const [deliveryType, setDeliveryType] = useState<Order['deliveryType']>('delivery')
   const [tableId, setTableId] = useState<string | null>(null)
@@ -40,13 +34,17 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
   const deliveryFee = configuration?.deliveryFee
   const contact = selectedConversation!.contact
 
-  const total = products.reduce((acc, product) => acc + product.price * product.quantity, 0)
+  const total = products.reduce((acc, product) => acc + Math.round(draftUnitPrice(product) * 100) * product.quantity, 0)
   const quantity = products.reduce((acc, product) => acc + product.quantity, 0)
   const deliveryFeeValue = deliveryType === 'delivery' ? deliveryFee : 0
-  const formatedTotal = total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+  const formatedTotal = (total / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
   const formatedDeliveryFee = deliveryFeeValue?.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
   const createOrder = async () => {
+    if (isSaving || !products.length || products.some((product) => draftProductError(product) !== null)) {
+      return
+    }
+    setIsSaving(true)
     try {
       await AxiosHttpClient.request({
         url: '/orders',
@@ -56,7 +54,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
           products: products.map((product) => ({
             id: product.id,
             quantity: product.quantity,
-            ingredients: product.ingredients.filter((ingredient) => !ingredient.removed).map((ingredient) => ingredient.id),
+            modifications: product.modifications,
           })),
           paymentType,
           deliveryType,
@@ -68,10 +66,9 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
       onClose()
     } catch (error) {
       console.log('Error', error)
-      AppToast.error({
-        title: 'Erro',
-        description: isAxiosError(error) ? error.response?.data?.error?.message || 'Falha ao criar pedido' : 'Falha ao criar pedido',
-      })
+      AppToast.error({ title: 'Erro', description: apiErrorMessage(error, 'Falha ao criar pedido') })
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -81,7 +78,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
       {
         ...product,
         quantity: 1,
-        ingredients: product.ingredients?.map((ingredient) => ({ ...ingredient, removed: false })) ?? [],
+        modifications: [],
       },
     ])
   }
@@ -94,19 +91,11 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
     setProducts((current) => current.map((product, index) => (index === changedIndex ? { ...product, quantity } : product)))
   }
 
-  const toggleIngredient = (changedIndex: number, ingredientId: string) => {
-    setProducts((current) =>
-      current.map((product, index) =>
-        index === changedIndex
-          ? {
-              ...product,
-              ingredients: product.ingredients.map((ingredient) =>
-                ingredient.id === ingredientId ? { ...ingredient, removed: !ingredient.removed } : { ...ingredient },
-              ),
-            }
-          : product,
-      ),
-    )
+  const setModification = (changedIndex: number, ingredientId: string, type: 'add' | 'remove', quantity: number) => {
+    if (!Number.isInteger(quantity) || quantity < 0 || quantity > 1000) {
+      return
+    }
+    setProducts((current) => current.map((product, index) => (index === changedIndex ? changeModification(product, ingredientId, type, quantity) : product)))
   }
 
   useEffect(() => {
@@ -133,13 +122,14 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
             <p className="text-sm text-zinc-500 mt-1">Crie um pedido diretamente pela conversa</p>
           </div>
           <button
+            disabled={isSaving}
             onClick={onClose}
             className="shrink-0 cursor-pointer w-11 h-11 rounded-xl border border-[#23252b] bg-[#181a1f] hover:bg-[#1d2026] transition flex items-center justify-center text-zinc-400 hover:text-white"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4 @min-[36rem]:p-8">
+        <fieldset disabled={isSaving} className="min-h-0 flex-1 overflow-y-auto p-4 @min-[36rem]:p-8">
           <section>
             <div className="flex items-center gap-3 mb-4">
               <div className="shrink-0 w-10 h-10 rounded-xl bg-[#181a1f] border border-[#23252b] flex items-center justify-center text-zinc-400">
@@ -253,7 +243,7 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
                     product={product}
                     removeProduct={() => removeProduct(index)}
                     changeQuantity={(quantity) => changeQuantity(index, quantity)}
-                    toggleIngredient={(ingredientId) => toggleIngredient(index, ingredientId)}
+                    changeModification={(ingredientId, type, quantity) => setModification(index, ingredientId, type, quantity)}
                   />
                 ))
               ) : (
@@ -275,14 +265,18 @@ export function ChatOrderDrawer({ open, onClose }: ChatOrderDrawerProps) {
               <div className="px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-sm">{quantity} produtos</div>
             </div>
           </section>
-        </div>
+        </fieldset>
         <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#23252b] bg-[#0f1013] px-4 py-3 @min-[36rem]:gap-4 @min-[36rem]:px-8 @min-[36rem]:py-6">
-          <button onClick={onClose} className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition">
+          <button
+            disabled={isSaving}
+            onClick={onClose}
+            className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#181a1f] text-white hover:bg-[#1d2026] transition"
+          >
             Cancelar
           </button>
           <button
             onClick={createOrder}
-            disabled={!products.length}
+            disabled={isSaving || !products.length || products.some((product) => draftProductError(product) !== null)}
             className="h-12 px-6 rounded-xl bg-white text-black font-medium hover:opacity-90 transition disabled:cursor-not-allowed disabled:opacity-40"
           >
             Criar Pedido
