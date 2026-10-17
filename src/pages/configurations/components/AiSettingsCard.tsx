@@ -8,9 +8,9 @@ type AiSettingsCardProps = {
 
 export function AiSettingsCard({ geminiApiKey, onChangeGeminiApiKey }: AiSettingsCardProps) {
 	return (
-		<div className="rounded-3xl border border-[#23252b] bg-[#181a1f] p-6">
+		<div className="rounded-3xl border border-[#23252b] min-w-0 bg-[#181a1f] p-4 sm:p-6">
 			<div className="flex items-center gap-4 mb-8">
-				<div className="w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
+				<div className="shrink-0 w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
 					<BrainCircuit size={20} className="text-white" />
 				</div>
 				<div>

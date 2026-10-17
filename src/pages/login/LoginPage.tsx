@@ -61,7 +61,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login flex min-h-screen items-center justify-center bg-zinc-950 px-4 background-img">
+    <div className="login flex min-h-dvh items-center justify-center bg-zinc-950 px-4 py-6 background-img">
       <Card className="w-full max-w-md">
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2 text-center">

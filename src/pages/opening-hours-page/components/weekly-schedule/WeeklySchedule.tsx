@@ -18,8 +18,8 @@ export function WeeklySchedule({ days, onChange }: WeeklyScheduleProps) {
 
 	return (
 		<div className="rounded-3xl border border-[#23252b] bg-[#181a1f]">
-			<div className="flex items-center gap-4 border-b border-[#23252b] px-8 py-6">
-				<div className="w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
+			<div className="flex items-center gap-4 border-b border-[#23252b] px-4 py-4 sm:px-8 sm:py-6">
+				<div className="shrink-0 w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
 					<CalendarDays
 						size={20}
 						className="text-white"

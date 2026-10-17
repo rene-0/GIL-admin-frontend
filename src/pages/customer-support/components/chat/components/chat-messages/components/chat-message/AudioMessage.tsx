@@ -44,9 +44,9 @@ export function AudioMessage({ mediaId, transcription }: AudioMessageProps) {
   }
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <audio controls src={audioUrl} />
-      <span className="text-xs text-zinc-400 max-w-75">{transcription}</span>
+    <div className="flex w-full min-w-0 flex-col gap-2">
+      <audio controls src={audioUrl} className="block min-w-0 max-w-full" />
+      <span className="min-w-0 wrap-break-word text-xs text-zinc-400">{transcription}</span>
     </div>
   )
 }

@@ -143,11 +143,11 @@ export function ExceptionModal({ open, selectedException, onClose, onSave }: Exc
 	}
 
 	return (
-		<div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-6">
-			<div className="w-full max-w-2xl rounded-3xl border border-[#23252b] bg-[#181a1f] shadow-2xl">
-				<div className="flex items-center justify-between border-b border-[#23252b] px-8 py-6">
+		<div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+			<div className="flex max-h-[calc(100dvh-1.5rem)] flex-col sm:max-h-[calc(100dvh-3rem)] w-full max-w-2xl rounded-3xl border border-[#23252b] bg-[#181a1f] shadow-2xl">
+				<div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#23252b] px-4 py-4 sm:px-8 sm:py-6">
 					<div className="flex items-center gap-4">
-						<div className="w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
+						<div className="shrink-0 w-12 h-12 rounded-2xl border border-[#2b2f38] bg-[#111214] flex items-center justify-center">
 							<CalendarDays
 								size={20}
 								className="text-white"
@@ -162,12 +162,12 @@ export function ExceptionModal({ open, selectedException, onClose, onSave }: Exc
 					</div>
 					<button
 						onClick={onClose}
-						className="w-11 h-11 rounded-xl border border-[#23252b] bg-[#111214] hover:bg-[#1d2026] transition flex items-center justify-center"
+						className="shrink-0 w-11 h-11 rounded-xl border border-[#23252b] bg-[#111214] hover:bg-[#1d2026] transition flex items-center justify-center"
 					>
 						<X size={18} className="text-zinc-400" />
 					</button>
 				</div>
-				<div className="p-8 space-y-6 max-h-[70vh] overflow-y-auto">
+				<div className="min-h-0 overflow-y-auto p-4 sm:p-8 space-y-6">
 					<div>
 						<label className="block text-sm text-zinc-400 mb-2">Data de início</label>
 						<input
@@ -215,7 +215,7 @@ export function ExceptionModal({ open, selectedException, onClose, onSave }: Exc
 						</div>
 					</div>
 					<div>
-						<div className="flex items-center justify-between mb-4">
+						<div className="flex shrink-0 items-center justify-between gap-3 mb-4">
 							<label className="text-sm text-zinc-400">Horários</label>
 							<button
 								onClick={addPeriod}
@@ -247,7 +247,7 @@ export function ExceptionModal({ open, selectedException, onClose, onSave }: Exc
 						/>
 					</div>
 				</div>
-				<div className="flex justify-end gap-4 border-t border-[#23252b] px-8 py-6">
+				<div className="flex shrink-0 flex-wrap justify-end gap-4 border-t border-[#23252b] px-4 py-4 sm:px-8 sm:py-6">
 					<button
 						onClick={onClose}
 						className="h-12 px-6 rounded-xl border border-[#23252b] bg-[#111214] text-white hover:bg-[#1c1e24]"

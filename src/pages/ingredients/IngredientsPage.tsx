@@ -76,8 +76,8 @@ export default function IngredientsPage() {
 	}, [fetchIngredients])
 
 	return (
-		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex flex-col">
-			<section className="flex-1 flex flex-col p-6 border-r border-[#1d1f24]">
+		<main className="min-w-0 flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex flex-col">
+			<section className="min-w-0 flex-1 flex flex-col p-4 sm:p-6">
 				<IngredientsHead openIngredientsModal={handleAddIngredient} />
 				<IngredientsTable ingredients={ingredients} handleEditIngredient={handleEditIngredient} />
 				<IngredientsPagination currentPage={currentPage} totalPages={totalPages} onPreviousPage={handlePreviousPage} onNextPage={handleNextPage} />

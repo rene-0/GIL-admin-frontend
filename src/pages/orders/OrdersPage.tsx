@@ -106,8 +106,8 @@ export function OrdersPage() {
 	}, [updateOrders, addOrder])
 
 	return (
-		<main className="flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex">
-			<section className="flex-1 flex flex-col p-6 border-r border-[#1d1f24]">
+		<main className="min-w-0 flex-1 bg-[#111214] border border-[#1d1f24] rounded-3xl overflow-hidden flex flex-col min-[1600px]:flex-row">
+			<section className="min-w-0 flex-1 flex flex-col p-4 sm:p-6">
 				<OrdersHeader onOpenOrderModal={openCreateOrderModal} />
 				<OrdersSummary />
 				<OrdersTable selectOrder={selectOrderId} orders={orders} />
@@ -118,7 +118,7 @@ export function OrdersPage() {
 					handleNextPage={handleNextPage}
 				/>
 			</section>
-			<OrdersDetail onOpenOrderModal={openOrderModal} selectedOrder={selectedOrder} />
+			<OrdersDetail key={selectedOrderId} onUpdate={updateOrders} onClose={() => setSelectedOrderId(undefined)} onOpenOrderModal={openOrderModal} selectedOrder={selectedOrder} />
 			<OrderPrint selectedOrder={selectedOrder} />
 			<OrderModal
 				selectedOrderId={selectedOrder?.id}
