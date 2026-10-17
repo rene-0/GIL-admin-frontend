@@ -1,82 +1,113 @@
-import { Beef, Loader2, Search } from "lucide-react"
-import { useEffect, useState } from "react"
-import { AxiosHttpClient } from "../../../../../helpers/axios-http-client"
-import { Ingredient } from "../../../../../models/types/Ingredient"
-import { PaginatedResponse } from "../../../../../models/types/PaginatedResponse"
+import { Search } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { apiErrorMessage } from '../../../../../helpers/api-error-message'
+import { AxiosHttpClient } from '../../../../../helpers/axios-http-client'
+import { Ingredient } from '../../../../../models/types/Ingredient'
+import { PaginatedResponse } from '../../../../../models/types/PaginatedResponse'
+import Button from '../../../../../ui/Button'
 
 type IngredientSearchInputProps = {
-	onSelect: (product: Ingredient) => void
+  onSelect: (ingredient: Ingredient) => void
 }
 
 export function IngredientSearchInput({ onSelect }: IngredientSearchInputProps) {
-	const [search, setSearch] = useState("")
-	const [loading, setLoading] = useState(false)
-	const [ingredients, setIngredients] = useState<Ingredient[]>([])
+  const [search, setSearch] = useState('')
+  const [ingredients, setIngredients] = useState<Ingredient[]>([])
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [revision, setRevision] = useState(0)
 
-	useEffect(() => {
-		const fetchIngredients = async () => {
-			try {
-				setLoading(true)
-				const ingredients = await AxiosHttpClient.request<PaginatedResponse<Ingredient[]>>({
-					url: '/ingredients',
-					params: { ...(search ? { name: search } : {}) }
-				})
-				setIngredients(ingredients.data)
-				setLoading(false)
-			} catch (error) {
-				console.log('Error', error)
-				setIngredients([])
-			}
-		}
-		fetchIngredients()
-	}, [search])
+  useEffect(() => {
+    const controller = new AbortController()
+    setIngredients([])
+    setError('')
+    setLoading(!!search.trim())
+    if (!search.trim()) {
+      return () => controller.abort()
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const result = await AxiosHttpClient.request<PaginatedResponse<Ingredient[]>>({
+          method: 'GET',
+          url: '/ingredients',
+          params: { name: search.trim() },
+          signal: controller.signal,
+        })
+        if (!controller.signal.aborted) {
+          setIngredients(result.data)
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setError(apiErrorMessage(error, 'Não foi possível buscar ingredientes.'))
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false)
+        }
+      }
+    }, 250)
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [search, revision])
 
-	return (
-		<div className="relative">
-			<div className="h-12 rounded-xl border border-[#23252b] bg-[#111214] px-4 flex items-center gap-3">
-				<Search size={18} className="text-zinc-500" />
-				<input
-					type="text"
-					value={search}
-					onChange={(e) => setSearch(e.target.value)}
-					placeholder="Buscar ingrediente..."
-					className="min-w-0 w-full flex-1 bg-transparent outline-none text-white placeholder:text-zinc-600"
-				/>
-				{loading && (
-					<Loader2
-						size={16}
-						className="animate-spin text-zinc-500"
-					/>
-				)}
-			</div>
-			{!!ingredients.length && search && (
-				<div className="absolute z-30 w-full mt-2 rounded-2xl border border-[#23252b] bg-[#181a1f] overflow-hidden shadow-2xl max-h-[min(350px,45dvh)] overflow-y-auto">
-					{ingredients.map((ingredient) => (
-						<button
-							key={ingredient.id}
-							onClick={() => {
-								onSelect(ingredient)
-								setSearch("")
-							}}
-							className="cursor-pointer w-full px-4 py-4 border-b border-[#23252b] last:border-none hover:bg-[#20232a] transition text-left"
-						>
-							<div className="flex flex-wrap items-center justify-between gap-4">
-								<div className="flex min-w-0 items-center gap-3">
-									<div className="shrink-0 w-10 h-10 rounded-xl bg-[#111214] border border-[#2b2f38] flex items-center justify-center text-zinc-400">
-										<Beef size={16} />
-									</div>
-									<div>
-										<p className="text-sm font-medium text-zinc-400">{ingredient.name}</p>
-									</div>
-								</div>
-								<div className="shrink-0 text-right">
-									<p className="text-xs text-zinc-500 mt-1">Adicionar</p>
-								</div>
-							</div>
-						</button>
-					))}
-				</div>
-			)}
-		</div>
-	)
+  return (
+    <div className="relative">
+      <label className="flex h-12 items-center gap-3 rounded-xl border border-[#23252b] bg-[#111214] px-4">
+        <Search size={18} className="text-zinc-500" aria-hidden="true" />
+        <span className="sr-only">Buscar ingrediente</span>
+        <input
+          type="search"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          placeholder="Buscar ingrediente..."
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              event.preventDefault()
+            }
+            if (event.key === 'Escape') {
+              setSearch('')
+            }
+          }}
+          className="min-w-0 w-full flex-1 bg-transparent text-white outline-none placeholder:text-zinc-600"
+        />
+      </label>
+      {!!search.trim() && (
+        <div className="absolute z-30 mt-2 max-h-[min(350px,45dvh)] w-full overflow-y-auto rounded-2xl border border-[#23252b] bg-[#181a1f] shadow-2xl">
+          {loading ? (
+            <p role="status" className="p-4 text-sm text-zinc-400">
+              Buscando ingredientes...
+            </p>
+          ) : error ? (
+            <div role="alert" className="p-4 text-sm text-red-400">
+              <p>{error}</p>
+              <Button type="button" onClick={() => setRevision((value) => value + 1)}>
+                Tentar novamente
+              </Button>
+            </div>
+          ) : ingredients.length ? (
+            ingredients.map((ingredient) => (
+              <button
+                type="button"
+                key={ingredient.id}
+                onClick={() => {
+                  onSelect(ingredient)
+                  setSearch('')
+                }}
+                className="flex w-full items-center justify-between gap-4 border-b border-[#23252b] p-4 text-left last:border-none hover:bg-[#20232a] focus-visible:bg-[#20232a]"
+              >
+                <span className="min-w-0 wrap-break-word text-sm">{ingredient.name}</span>
+                <span className="text-xs text-zinc-400">Adicionar</span>
+              </button>
+            ))
+          ) : (
+            <p role="status" className="p-4 text-sm text-zinc-400">
+              Nenhum ingrediente encontrado.
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  )
 }

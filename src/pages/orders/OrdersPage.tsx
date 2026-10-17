@@ -118,7 +118,7 @@ export function OrdersPage() {
 					handleNextPage={handleNextPage}
 				/>
 			</section>
-			<OrdersDetail onClose={() => setSelectedOrderId(undefined)} onOpenOrderModal={openOrderModal} selectedOrder={selectedOrder} />
+			<OrdersDetail key={selectedOrderId} onUpdate={updateOrders} onClose={() => setSelectedOrderId(undefined)} onOpenOrderModal={openOrderModal} selectedOrder={selectedOrder} />
 			<OrderPrint selectedOrder={selectedOrder} />
 			<OrderModal
 				selectedOrderId={selectedOrder?.id}

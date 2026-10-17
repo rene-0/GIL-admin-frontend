@@ -1,4 +1,5 @@
 import { TablesPage } from "../pages/tables/TablesPage"
+import { StockPage } from '../pages/stock/StockPage'
 import { createBrowserRouter } from "react-router-dom"
 import { AdminLayout } from "../layout/admin-layout/AdminLayout"
 import { ConfigurationsPage } from "../pages/configurations/ConfigurationsPage"
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
 			{ path: "/", element: <OrdersPage /> },
 			{ path: "/orders", element: <OrdersPage /> },
 			{ path: "/tables", element: <TablesPage /> },
+			{ path: "/stock", element: <StockPage /> },
 			{ path: "/products", element: <ProductsPage /> },
 			{ path: "/ingredients", element: <IngredientsPage /> },
 			{ path: "/schedule", element: <OpeningHoursPage /> },
