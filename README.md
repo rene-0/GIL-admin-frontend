@@ -131,6 +131,7 @@ O projeto disponibiliza comandos de build e lint. A demonstração das operaçõ
 ## Melhorias futuras
 
 - Adicionar testes automatizados para formulários e fluxos de navegação.
+- Implementar práticas de CI/CD.
 - Separar o cliente Socket.IO dos componentes de atendimento.
 - Centralizar e desacoplar as chamadas HTTP dos componentes React.
 - Avaliar o carregamento de páginas sob demanda (com lazy e suspense) para reduzir o tamanho do JavaScript carregado inicialmente.
